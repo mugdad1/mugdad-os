@@ -19,8 +19,8 @@ in {
         init.strategy = "fast";
         groups.default =
           [
-            "https://dns.nextdns.io/cbf8aa"
-            "https://2b44bd66.d.adguard-dns.com/dns-query"
+            "tcp-tls:cbf8aa.dns.nextdns.io"
+            "quic://dns.adguard-dns.com"
           ]
           ++ lib.optionals asked [
             "tcp+udp:100.106.116.60"

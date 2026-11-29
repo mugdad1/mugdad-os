@@ -10,7 +10,7 @@
   # Android 34.
   androidSdk = (pkgs.androidenv.composeAndroidPackages {
     platformVersions = ["35" "36"];
-    buildToolsVersions = ["35.0.0" "36.0.0"];
+    buildToolsVersions = ["36.1.0"];
     includeNDK = false;
     includeEmulator = false;
     includeSystemImages = false;
@@ -21,9 +21,9 @@ in {
 
   nixpkgs.config.android_sdk.accept_license = true;
 
-  # adb needs udev rules for the phone; the SDK's emulator would need /dev/kvm.
-  programs.adb.enable = true;
-  users.users.${username}.extraGroups = ["adbusers" "kvm"];
+  # adb access is automatic since systemd 258 (uaccess rules); android-tools
+  # is already in modules/core. The SDK's emulator would need /dev/kvm.
+  users.users.${username}.extraGroups = ["kvm"];
 
   environment.systemPackages = with pkgs; [
     ## Android

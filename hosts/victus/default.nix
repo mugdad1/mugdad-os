@@ -3,6 +3,7 @@
     ./battery-charge-limit.nix
     ./dev.nix
     ./hardware-configuration.nix
+    ./rustdesk.nix
     ../../modules/waydroid.nix
     ../../modules/core
     ../../modules/desktop

@@ -34,7 +34,7 @@
     {
       id = "custom1";
       name = "Browser";
-      command = "Ladybird";
+      command = "zen-beta";
       binding = "<Super>b";
     }
     {

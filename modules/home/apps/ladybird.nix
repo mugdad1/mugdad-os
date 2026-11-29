@@ -118,8 +118,9 @@
 
   bookmarksFile = pkgs.writeText "ladybird-bookmarks.json" (builtins.toJSON bookmarks);
 in {
-  # Ladybird is the browser — Zen was removed on 2026-11-28 ("rm zen browser
-  # lady is the one"). It is also the default web handler (apps/xdg.nix).
+  # Secondary browser since 2026-11-29 — Zen is the default web handler again
+  # ("bring zen back ladybird is slow and trash"); Ladybird keeps its own
+  # profile and settings but no longer owns the MIME associations (apps/xdg.nix).
   # Upstream's official AppImage, not pkgs.ladybird: nixpkgs' source snapshot
   # lags upstream releases by weeks and the bump needs an unreleased PR plus a
   # long C++ build. See pkgs/ladybird-bin.nix; `mcli update` refreshes the pin.

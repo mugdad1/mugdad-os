@@ -81,10 +81,11 @@
     )
     mimeMap;
 
-  # Ladybird owns the web handlers on every desktop host; Chromium stays
-  # installed as a secondary browser only. This file is the single source of
-  # truth for MIME associations (2026-11-28: Zen removed, Ladybird is the one).
-  browserDesktop = "org.ladybird.Ladybird.desktop";
+  # Zen owns the web handlers on every desktop host; Chromium and Ladybird stay
+  # installed as secondary browsers only. browser.nix keeps setAsDefaultBrowser
+  # off so this file is the single source of truth for MIME associations
+  # (2026-11-29: Zen is back, Ladybird is too slow to be the default).
+  browserDesktop = "zen-beta.desktop";
 
   webAssociations = {
     "text/html" = [browserDesktop];
@@ -98,8 +99,8 @@ in {
   xdg.mimeApps.enable = true;
   xdg.mimeApps.defaultApplications = associations // webAssociations;
 
-  # CLI tools that ignore mimeapps.list get the same Ladybird launcher.
-  home.sessionVariables.BROWSER = "Ladybird";
+  # CLI tools that ignore mimeapps.list get the same Zen launcher.
+  home.sessionVariables.BROWSER = "zen-beta";
 
   home.packages = with pkgs; [waypaper];
 

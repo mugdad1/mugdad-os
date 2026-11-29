@@ -1,0 +1,48 @@
+{
+  pkgs,
+  username,
+  ...
+}: let
+  # The Android SDK Flutter and Studio both build against. It lives in the
+  # store, so it is read-only: every platform and build-tool they need has to
+  # be listed here (Studio's "install missing component" cannot write to it).
+  # Same shape as the Noor-era setup (ab5037d/cb063d6), minus the old
+  # Android 34.
+  androidSdk = (pkgs.androidenv.composeAndroidPackages {
+    platformVersions = ["35" "36"];
+    buildToolsVersions = ["35.0.0" "36.0.0"];
+    includeNDK = false;
+    includeEmulator = false;
+    includeSystemImages = false;
+  }).androidsdk;
+in {
+  # Victus-only dev stack. The shared home modules already carry nodejs, deno,
+  # typescript and the LSPs; this adds the pieces that need the bigger machine.
+
+  nixpkgs.config.android_sdk.accept_license = true;
+
+  # adb needs udev rules for the phone; the SDK's emulator would need /dev/kvm.
+  programs.adb.enable = true;
+  users.users.${username}.extraGroups = ["adbusers" "kvm"];
+
+  environment.systemPackages = with pkgs; [
+    ## Android
+    android-studio
+    androidSdk
+    flutter
+    scrcpy # mirror/control the phone over adb
+    gradle # CLI builds without opening Studio
+    kotlin # kotlinc for quick checks
+
+    ## Web
+    bun
+    pnpm
+    yarn
+  ];
+
+  # Both Studio and Flutter read these; JAVA_HOME comes from programs.java.
+  environment.variables = {
+    ANDROID_HOME = "${androidSdk}/libexec/android-sdk";
+    ANDROID_SDK_ROOT = "${androidSdk}/libexec/android-sdk";
+  };
+}

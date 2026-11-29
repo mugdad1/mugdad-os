@@ -1,6 +1,7 @@
 {pkgs, ...}: {
   imports = [
     ./battery-charge-limit.nix
+    ./dev.nix
     ./hardware-configuration.nix
     ../../modules/waydroid.nix
     ../../modules/core

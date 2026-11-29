@@ -26,18 +26,30 @@ in {
   users.users.${username}.extraGroups = ["kvm"];
 
   environment.systemPackages = with pkgs; [
-    ## Android
+    ## Android / Flutter
     android-studio
     androidSdk
     flutter
     scrcpy # mirror/control the phone over adb
     gradle # CLI builds without opening Studio
     kotlin # kotlinc for quick checks
+    # Flutter's Linux desktop target needs these; Android builds do not.
+    clang
+    cmake
+    ninja
+    pkg-config
+    gtk3
+    libepoxy
 
-    ## Web
+    ## Web — full stack
     bun
     pnpm
     yarn
+    # Servers and clients: postgres/psql, mariadb/mysql, redis-cli.
+    postgresql
+    mariadb
+    redis
+    httpie # API requests without curl flags
   ];
 
   # Both Studio and Flutter read these; JAVA_HOME comes from programs.java.

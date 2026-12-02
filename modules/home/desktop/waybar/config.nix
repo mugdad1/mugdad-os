@@ -25,6 +25,7 @@ in
       "battery"
       "custom/notification"
       "custom/nightlight"
+      "custom/inhibit"
       "custom/power-menu"
     ];
     # Both modules expose the same {name} token; disable-scroll is supported
@@ -116,6 +117,15 @@ in
       exec = "swaync-client -swb";
       on-click = "swaync-client -t -sw";
       on-click-right = "swaync-client -d -sw";
+      escape = true;
+    };
+    "custom/inhibit" = {
+      tooltip = true;
+      tooltip-format = "{alt} (click to toggle)";
+      return-type = "json";
+      exec = "toggle-inhibit status";
+      on-click = "toggle-inhibit toggle";
+      interval = 2;
       escape = true;
     };
     "custom/nightlight" = {

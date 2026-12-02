@@ -67,13 +67,17 @@ in {
       color: ${text_color};
     }
 
-    #pulseaudio, #custom-notification, #custom-nightlight {
+    #pulseaudio, #custom-notification, #custom-nightlight, #custom-inhibit {
       margin-left: 15px;
     }
 
     #custom-power-menu {
       padding-right: 2px;
       margin-right: 5px;
+    }
+
+    #custom-inhibit.active {
+      color: ${yellow};
     }
 
     #custom-nightlight.active {

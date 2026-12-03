@@ -18,11 +18,11 @@
 }:
 let
   pname = "ladybird";
-  version = "2026.48.1";
+  version = "2026.48.2";
 
   src = fetchurl {
     url = "https://download.ladybird.org/linux/${version}/ladybird-${version}-Linux-x86_64.AppImage";
-    hash = "sha256-qxHeJDoZAVdT69R8ZJ+wd7qcNYQpN3+etCWypoPQFxY=";
+    hash = "sha256-hySMk+Kb5AG7ZC2R0TwLpx+uWA9YLzFRErnTHyZ6RuA=";
   };
 
   # Unpacked copy, only used for the .desktop file and icon.

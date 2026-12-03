@@ -95,7 +95,6 @@
   # Invidious). Nothing else here uses it — Forgejo, SearXNG, the study server
   # and gitea-mirror are all native systemd units.
   virtualisation.docker.enable = true;
-  users.users.${username}.extraGroups = ["docker"];
 
   # The service index: nginx on :80 over the tailnet, rendered from
   # lib/server-index.nix so a rebuild is the publish. Moved from grandpa with
@@ -144,7 +143,8 @@
   networking.firewall.allowedUDPPorts = [53];
 
   users.users.${username} = {
-    extraGroups = ["users"];
+    # `docker` comes with the two composed services moved over from grandpa.
+    extraGroups = ["users" "docker"];
 
     # victus holds the only keypair in the fleet; key auth means no password
     # typing on a box with no keyboard attached.

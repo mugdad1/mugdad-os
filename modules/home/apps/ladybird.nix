@@ -14,8 +14,8 @@
   settings = {
     # Skip the first-run tour; we are not a new user.
     firstRunComplete = true;
-    # The index page (lib/server-index.nix, served by nginx on grandpa).
-    newTabPageURL = "http://100.106.116.60/";
+    # The index page (lib/server-index.nix, served by nginx on asus).
+    newTabPageURL = "http://100.92.54.61/";
     restorePreviousSession = false;
     languages = ["en-US" "en"];
 
@@ -86,7 +86,7 @@
         dateAdded = 1795869584291;
         lastModified = 1795869584291;
         type = "bookmark";
-        url = "http://100.106.116.60/";
+        url = "http://100.92.54.61/";
         title = "mugdad — Server";
       }
       {
@@ -118,9 +118,10 @@
 
   bookmarksFile = pkgs.writeText "ladybird-bookmarks.json" (builtins.toJSON bookmarks);
 in {
-  # Secondary browser since 2026-11-29 — Zen is the default web handler again
-  # ("bring zen back ladybird is slow and trash"); Ladybird keeps its own
-  # profile and settings but no longer owns the MIME associations (apps/xdg.nix).
+  # The default web handler again since 2026-12-03, after a week as the
+  # secondary engine (2026-11-29: "bring zen back ladybird is slow and trash").
+  # apps/xdg.nix registers org.ladybird.Ladybird.desktop for html/http/https;
+  # the profile and settings below are unchanged.
   # Upstream's official AppImage, not pkgs.ladybird: nixpkgs' source snapshot
   # lags upstream releases by weeks and the bump needs an unreleased PR plus a
   # long C++ build. See pkgs/ladybird-bin.nix; `mcli update` refreshes the pin.

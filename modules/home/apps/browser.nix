@@ -5,7 +5,7 @@ in {
   imports = [inputs.zen-browser.homeModules.beta];
 
   # Ladybird has its own module (apps/ladybird.nix) — install plus the
-  # Nix-owned settings merge. Zen stays the default browser.
+  # Nix-owned settings merge. Zen is the secondary browser since 2026-12-03.
 
   programs.zen-browser = {
     enable = true;
@@ -37,10 +37,10 @@ in {
         Fingerprinting = true;
       };
 
-      # The index page served by nginx on grandpa. It is an IP on purpose:
-      # the laptop refuses MagicDNS.
+      # The index page served by nginx on asus (it moved off grandpa on
+      # 2026-12-03). It is an IP on purpose: the laptop refuses MagicDNS.
       Homepage = {
-        URL = "http://100.106.116.60/";
+        URL = "http://100.92.54.61/";
         StartPage = "homepage";
         Locked = false;
       };

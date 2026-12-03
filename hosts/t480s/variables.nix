@@ -6,9 +6,9 @@
   gitUser = "mugdad1";
   gitEmail = "mugdad02@tutamail.com";
 
-  # Zen is the browser again (2026-11-29, "bring zen back ladybird is slow
-  # and trash"); Ladybird stays installed as the secondary engine.
-  browser = "zen-beta";
+  # Ladybird is the default browser again (2026-12-03); Zen stays installed
+  # as the secondary engine. Keep this in step with apps/xdg.nix.
+  browser = "ladybird";
   # Alacritty is the only terminal (foot removed 2026-11-28); it runs in both
   # Hyprland and Cinnamon X11.
   terminal = "alacritty";

@@ -9,6 +9,7 @@
   config,
   lib,
   pkgs,
+  variables,
   ...
 }: let
   gtkTheme = "Colloid-Green-Dark-Gruvbox";
@@ -34,7 +35,7 @@
     {
       id = "custom1";
       name = "Browser";
-      command = "zen-beta";
+      command = variables.browser;
       binding = "<Super>b";
     }
     {

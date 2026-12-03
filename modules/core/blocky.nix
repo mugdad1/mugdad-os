@@ -1,14 +1,19 @@
 # Blocky owns 127.0.0.1:53 and races every upstream in a group, taking the
 # first answer. The two filtered profiles are queried over DoH (443) because
-# the university's firewall drops DoT/DoQ; the laptops also ask grandpa over
-# the tailnet as a path that survives even when public DoH is blocked.
+# the university's firewall drops DoT/DoQ; the laptops also ask the house
+# resolver over the tailnet as a path that survives even when public DoH is
+# blocked. That resolver was grandpa until 2026-12-03, when grandpa went off
+# and asus took the role over.
 {
   host,
   lib,
   ...
 }: let
-  # grandpa must not ask itself.
-  asked = host != "grandpa";
+  # The house resolver on the tailnet (asus since 2026-12-03, grandpa before).
+  dnsBox = "100.92.54.61";
+
+  # The box that serves as dnsBox must not ask itself.
+  asked = host != "asus";
 in {
   services.blocky = {
     enable = true;
@@ -23,7 +28,7 @@ in {
             "quic://dns.adguard-dns.com"
           ]
           ++ lib.optionals asked [
-            "tcp+udp:100.106.116.60"
+            "tcp+udp:${dnsBox}"
           ];
       };
 
@@ -35,7 +40,7 @@ in {
           {upstream = "tcp+udp:94.140.14.14";}
         ]
         ++ lib.optionals asked [
-          {upstream = "tcp+udp:100.106.116.60";}
+          {upstream = "tcp+udp:${dnsBox}";}
         ];
 
       caching = {

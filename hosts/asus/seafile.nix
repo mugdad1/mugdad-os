@@ -1,11 +1,17 @@
 # Seafile — open-source Filen alternative: central server, web UI, and
 # desktop + Android/iOS sync clients. NixOS removed services.seafile in 25.11
-# (unmaintained), so the official image runs under Docker, already enabled here.
+# (unmaintained), so the official image runs under Docker, enabled in
+# ./default.nix.
+#
+# Moved here from grandpa on 2026-12-03 (grandpa off for the time being). The
+# container volumes stay on grandpa's disk: this host starts with an empty
+# /var/lib/seafile, so the old libraries are not here until that data is
+# copied across.
 #
 # No secret lives in the repo: /etc/seafile/seafile.env is generated on first
 # start, mode 0600, with a random MariaDB root password and admin password.
 # Read them with: sudo cat /etc/seafile/seafile.env
-{pkgs, ...}: let
+{pkgs, variables, ...}: let
   port = 8090;
   compose = ''
     name: seafile
@@ -58,7 +64,7 @@
           TIME_ZONE: Asia/Riyadh
           SEAFILE_ADMIN_EMAIL: mugdad02@tutamail.com
           SEAFILE_ADMIN_PASSWORD: ''${SEAFILE_ADMIN_PASSWORD}
-          SEAFILE_SERVER_HOSTNAME: 100.106.116.60:${toString port}
+          SEAFILE_SERVER_HOSTNAME: ${variables.tailnetIP}:${toString port}
         depends_on: [db, memcached]
         networks: [seafile-net]
 
@@ -93,6 +99,6 @@ in {
     '';
   };
 
-  # Web UI is on the tailnet only, like the rest of grandpa's pages.
+  # Web UI is on the tailnet only, like the rest of this box's pages.
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [port];
 }

@@ -1,6 +1,6 @@
 # `router-reboot` — reboot the Huawei H122-373 at 192.168.8.1.
-# The command is shared so any host can bounce the router; grandpa owns the
-# daily timer. The password lives in ~/.config/router-reboot/pass (mode 600).
+# The command is shared so any host can bounce the router; asus owns the daily
+# timer (it was grandpa's until 2026-12-03). The password lives in ~/.config/router-reboot/pass (mode 600).
 {pkgs, ...}: let
   routerUrl = "http://192.168.8.1";
   routerUser = "admin";

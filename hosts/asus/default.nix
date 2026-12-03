@@ -22,6 +22,10 @@
     # Moved from grandpa 2026-11-18.
     ./searxng.nix
     ./gitea-mirror.nix
+    # Moved from grandpa 2026-12-03, while grandpa is off.
+    ./seafile.nix
+    ./invidious.nix
+    ./router-reboot.nix
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
@@ -87,6 +91,25 @@
     stateDir = "/var/lib/forgejo";
   };
 
+  # Docker for the two composed services moved over from grandpa (Seafile,
+  # Invidious). Nothing else here uses it — Forgejo, SearXNG, the study server
+  # and gitea-mirror are all native systemd units.
+  virtualisation.docker.enable = true;
+  users.users.${username}.extraGroups = ["docker"];
+
+  # The service index: nginx on :80 over the tailnet, rendered from
+  # lib/server-index.nix so a rebuild is the publish. Moved from grandpa with
+  # the services it lists.
+  services.nginx = {
+    enable = true;
+    virtualHosts.index = {
+      default = true;
+      root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
+      extraConfig = "index index.html;";
+    };
+  };
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [80];
+
   # Garbage collection is already fleet-wide: modules/core/nh.nix enables
   # programs.nh.clean (weekly, --keep-since 14d --keep 10). Turning on
   # nix.gc.automatic as well would run a second collector against the same
@@ -107,10 +130,10 @@
   systemd.targets.hibernate.enable = false;
   systemd.targets.hybrid-sleep.enable = false;
 
-  # Same resolver as grandpa: this box is also at home, where DoT/DoQ are not
+  # The house resolver now: this box is at home, where DoT/DoQ are not
   # blocked, so it races the encrypted transports itself instead of DoH, and
-  # answers the LAN as well as loopback. Kept in sync with
-  # hosts/grandpa/overrides.nix.
+  # answers the LAN as well as loopback. It took this role over from grandpa
+  # on 2026-12-03; grandpa's overrides keep the same two upstreams.
   services.blocky.settings.upstreams.groups.default = lib.mkForce [
     "tcp-tls:cbf8aa.dns.nextdns.io:853"
     "quic:2b44bd66.d.adguard-dns.com"

@@ -1,11 +1,7 @@
 # grandpa — headless server: Intel i3-2120, 6 GiB RAM, one 1 TB HDD, no
 # discrete GPU. Imports modules/core plus host-local siblings; never
 # modules/desktop.
-{
-  pkgs,
-  username,
-  ...
-}: {
+{...}: {
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
@@ -13,9 +9,6 @@
     # must be listed explicitly.
     ./packages.nix
     ./overrides.nix
-    ./router-reboot.nix
-    ./seafile.nix
-    ./invidious.nix
     ./services.nix
   ];
 
@@ -40,20 +33,7 @@
   # Forgejo, gitea-mirror and SearXNG moved to asus on 2026-11-18. Their data
   # was moved with them; no port or unit for them remains on this host.
 
-  # Docker engine stays installed; the directory sweep is gone. Two explicit
-  # compose projects remain: seafile (:8090) and invidious (:8091).
-  virtualisation.docker.enable = true;
-  users.users.${username}.extraGroups = ["docker"];
-
-  # The service index: nginx on :80 over the tailnet, rendered from
-  # lib/server-index.nix so a rebuild is the publish.
-  services.nginx = {
-    enable = true;
-    virtualHosts.index = {
-      default = true;
-      root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
-      extraConfig = "index index.html;";
-    };
-  };
-  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [80];
+  # Seafile, Invidious and the service index moved to asus on 2026-12-03
+  # (this box off for the time being). No compose project and no nginx remain
+  # here; the container volumes are still on this host's disk, untouched.
 }

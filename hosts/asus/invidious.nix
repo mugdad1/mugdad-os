@@ -1,5 +1,9 @@
-# Invidious — self-hosted YouTube front end + API, tailnet only (:8091).
+# Invidious — self-hosted YouTube front end + API, tailnet only (:8092).
 # Replaces the rejected MeTube + Jellyfin stack (2026-11-19, decisions row 270).
+#
+# Moved here from grandpa on 2026-12-03 (grandpa off for the time being) and
+# shifted from 8091 to 8092, because `study` already owns 8091 on this host.
+# The PostgreSQL volume stayed on grandpa's disk: this one starts empty.
 #
 # Three containers: the app, PostgreSQL 14, and invidious-companion. Companion
 # is mandatory for playback — it replaced inv-sig-helper and
@@ -13,8 +17,8 @@
 # No secret lives in the repo: /etc/invidious/invidious.env is generated on
 # first start, mode 0600, with the DB password, HMAC key and companion key.
 # Read them with: sudo cat /etc/invidious/invidious.env
-{pkgs, ...}: let
-  port = 8091;
+{pkgs, variables, ...}: let
+  port = 8092;
   sqlDir = ./invidious-sql;
   compose = ''
     name: invidious
@@ -42,8 +46,8 @@
             # An IP is fine here: make_host_url() builds absolute API URLs from
             # domain + external_port. Without this, `?local=true` (the proxy
             # flag phone clients need) returns unusable relative URLs.
-            domain: "100.106.116.60"
-            external_port: 8091
+            domain: "${variables.tailnetIP}"
+            external_port: 8092
             https_only: false
             default_user_preferences:
               local: true

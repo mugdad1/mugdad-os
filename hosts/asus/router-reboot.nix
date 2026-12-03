@@ -1,6 +1,7 @@
 # The scheduled half of router-reboot: daily at 03:13. The command itself is in
-# modules/core so any host can run it; the timer is here so it fires once, not
-# on all three machines.
+# modules/core so any host can run it; the timer lives on one host so it fires
+# once, not on four machines. It was grandpa's until 2026-12-03, when grandpa
+# went off and asus took the role over.
 _: {
   systemd.services.router-reboot = {
     description = "Reboot the house router (Huawei H122-373 at 192.168.8.1)";
@@ -14,6 +15,11 @@ _: {
       ExecStart = "/run/current-system/sw/bin/router-reboot";
       TimeoutStartSec = "5min";
     };
+
+    # The password came over with nothing else, so the timer would fail every
+    # night until it is copied here. Skip the run instead of recording a
+    # failure: copy it once and the unit starts doing its job.
+    unitConfig.ConditionPathExists = ["/home/mugdad/.config/router-reboot/pass"];
   };
 
   systemd.timers.router-reboot = {

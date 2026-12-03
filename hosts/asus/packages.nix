@@ -2,7 +2,8 @@
 #
 # No AC dongle stack here: pyserial/aioesphomeapi and picocom stay on grandpa,
 # next to the hardware. `ac` itself is in the shared server set — it talks HTTP
-# to the ESP8266 over the LAN, so asus can use it too. filen-cli was removed
+# to the ESP8266 over the LAN, so asus can use it too. Seafile and Invidious
+# moved here on 2026-12-03; both need only docker, which ./default.nix enables. filen-cli was removed
 # with Filen on 2026-11-20 (row 274).
 {pkgs, ...}: {
   imports = [../common/server-packages.nix];

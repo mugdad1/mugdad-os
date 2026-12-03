@@ -44,10 +44,14 @@
     qbittorrent
     gnome-disk-utility
     # localsend needs zlib in the wrapper's library path.
+    # nixpkgs c555305 turned extraWrapProgramArgs into a list of args.
     (localsend.overrideAttrs (old: {
-      extraWrapProgramArgs =
-        lib.trim (old.extraWrapProgramArgs or "")
-        + " --prefix LD_LIBRARY_PATH : ${zlib}/lib";
+      extraWrapProgramArgs = (old.extraWrapProgramArgs or []) ++ [
+        "--prefix"
+        "LD_LIBRARY_PATH"
+        ":"
+        "${zlib}/lib"
+      ];
     }))
     zenity
     kdePackages.polkit-kde-agent-1

@@ -18,11 +18,11 @@
 }:
 let
   pname = "ladybird";
-  version = "2026.48.2";
+  version = "2026.49.1";
 
   src = fetchurl {
     url = "https://download.ladybird.org/linux/${version}/ladybird-${version}-Linux-x86_64.AppImage";
-    hash = "sha256-hySMk+Kb5AG7ZC2R0TwLpx+uWA9YLzFRErnTHyZ6RuA=";
+    hash = "sha256-MIL30xBiKe4zHsc+rbiyHQ824ru5TqC+ddMQu5SpQ+Q=";
   };
 
   # Unpacked copy, only used for the .desktop file and icon.
@@ -55,13 +55,23 @@ in
 
       # Upstream's desktop file is already org.ladybird.Ladybird.desktop, the
       # name modules/home/apps/xdg.nix registers as the web handler; only the
-      # Exec line has to point at the wrapper.
+      # Exec lines have to point at the wrapper. Upstream renamed the binary
+      # from "Ladybird" to "ladybird" in 2026.49.1, so match the whole line
+      # rather than a literal string and rewrite both the main entry and the
+      # "new window" action.
       mkdir -p $out/share/applications $out/share/icons/hicolor/scalable/apps
       cp ${contents}/org.ladybird.Ladybird.desktop $out/share/applications/
       cp ${contents}/org.ladybird.Ladybird.svg \
         $out/share/icons/hicolor/scalable/apps/org.ladybird.Ladybird.svg
-      substituteInPlace $out/share/applications/org.ladybird.Ladybird.desktop \
-        --replace-fail "Exec=Ladybird %U" "Exec=$out/bin/${pname} %U"
+      desktopFile=$out/share/applications/org.ladybird.Ladybird.desktop
+      sed -i \
+        -e "s|^Exec=.*%U$|Exec=$out/bin/${pname} %U|" \
+        -e "s|^Exec=.*--new-window$|Exec=$out/bin/${pname} --new-window|" \
+        "$desktopFile"
+      # Fail loudly if upstream changes the format again, instead of silently
+      # shipping a launcher that still calls a bare "ladybird".
+      grep -q "^Exec=$out/bin/${pname} %U$" "$desktopFile"
+      grep -q "^Exec=$out/bin/${pname} --new-window$" "$desktopFile"
     '';
 
     meta = {

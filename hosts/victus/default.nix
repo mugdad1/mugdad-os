@@ -57,8 +57,8 @@
   };
 
   environment.systemPackages = [
-    pkgs.nvtopPackages.full
     pkgs.tmux
+    pkgs.nvtop
   ];
 
   services.logind.settings.Login = {

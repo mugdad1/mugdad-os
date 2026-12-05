@@ -63,7 +63,7 @@
             condition: service_started
 
       companion:
-        image: quay.io/invidious/invidious-companion:2026.11.07-07ae73c
+        image: quay.io/invidious/invidious-companion:2026.11.27-2476628
         container_name: companion
         restart: unless-stopped
         environment:

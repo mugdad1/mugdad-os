@@ -19,6 +19,7 @@
     ../../modules/core
     ./packages.nix
     ./study.nix
+    ./web-project.nix
     # Moved from grandpa 2026-11-18.
     ./searxng.nix
     ./gitea-mirror.nix

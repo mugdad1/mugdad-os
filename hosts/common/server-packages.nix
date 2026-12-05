@@ -47,9 +47,6 @@
     wget
     zip
 
-    # Web server (both servers share this set; victus keeps its own dev stack)
-    apacheHttpd
-
     # USB probing
     usbutils
 

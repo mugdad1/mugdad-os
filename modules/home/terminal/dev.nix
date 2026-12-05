@@ -42,6 +42,7 @@
     ## Web dev (PHP / SQL)
     php
     phpPackages.composer
+    apacheHttpd
     sqlite
 
     ## Web LSPs & formatters system-wide

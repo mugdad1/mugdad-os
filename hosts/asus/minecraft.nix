@@ -36,9 +36,10 @@
     gamemode=survival
     # Household server: everyone plays on TLauncher with offline profiles and
     # nobody owns a Microsoft account, so Mojang session auth would reject
-    # them. Access is controlled by white-list instead (see below).
+    # them. The whitelist is off too, so anyone who can reach the port can
+    # join with any name (LAN / tailnet only).
     online-mode=false
-    white-list=true
+    white-list=false
     pvp=true
     server-port=25565
     enable-command-block=false

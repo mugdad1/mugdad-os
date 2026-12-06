@@ -81,10 +81,10 @@
     )
     mimeMap;
 
-  # Zen owns the web handlers on every desktop host again since 2026-12-05;
-  # Ladybird and Chromium stay installed as secondary browsers. browser.nix
-  # keeps setAsDefaultBrowser off so this file is the single source of truth
-  # for MIME associations (2026-11-29 Zen, 2026-12-03 Ladybird, now Zen).
+  # Zen owns the web handlers on every desktop host. Chromium stays installed
+  # as the fallback for sites that do not work in Zen; Ladybird was removed
+  # 2026-12-06. browser.nix keeps setAsDefaultBrowser off so this file is the
+  # single source of truth for MIME associations.
   browserDesktop = "zen-beta.desktop";
 
   webAssociations = {

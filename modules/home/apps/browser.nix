@@ -4,9 +4,9 @@
 in {
   imports = [inputs.zen-browser.homeModules.beta];
 
-  # Ladybird has its own module (apps/ladybird.nix) — install plus the
-  # Nix-owned settings merge. Zen is the default browser again since
-  # 2026-12-05; apps/xdg.nix owns the MIME associations.
+  # Zen is the only supported default browser. Chromium (gui.nix) is the
+  # fallback when a site does not work in Zen; apps/xdg.nix owns the MIME
+  # associations so nothing else can claim http/https.
 
   programs.zen-browser = {
     enable = true;

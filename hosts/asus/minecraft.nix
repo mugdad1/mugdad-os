@@ -34,7 +34,11 @@
     simulation-distance=6
     difficulty=normal
     gamemode=survival
-    online-mode=true
+    # Household server: everyone plays on TLauncher with offline profiles and
+    # nobody owns a Microsoft account, so Mojang session auth would reject
+    # them. Access is controlled by white-list instead (see below).
+    online-mode=false
+    white-list=true
     pvp=true
     server-port=25565
     enable-command-block=false
@@ -57,6 +61,25 @@
     -Djava.net.preferIPv4Stack=true
   '';
 
+  # server.properties is rewritten from the store on every start, so the RCON
+  # password cannot live in it. Keep it in /var/lib/minecraft/rcon.password
+  # (mode 0600, owned by the minecraft user) and append the three rcon keys at
+  # start. Absent file = RCON off, so a fresh checkout still boots.
+  rconScript = pkgs.writeShellScript "minecraft-rcon-props" ''
+    set -eu
+    cd ${dataDir}
+    if [ -s rcon.password ]; then
+      {
+        echo "enable-rcon=true"
+        echo "rcon.port=25575"
+        echo "rcon.password=$(cat rcon.password)"
+      } >> server.properties
+      echo "rcon: enabled on 25575"
+    else
+      echo "rcon: disabled (no rcon.password)"
+    fi
+  '';
+
   installScript = pkgs.writeShellScript "minecraft-forge-install" ''
     set -eu
     cd ${dataDir}
@@ -67,7 +90,7 @@
     exec ${pkgs.jdk25}/bin/java -jar ${installer} --installServer .
   '';
 in {
-  networking.firewall.allowedTCPPorts = [25565];
+  networking.firewall.allowedTCPPorts = [25565 25575];
 
   users.users.minecraft = {
     isSystemUser = true;
@@ -109,6 +132,7 @@ in {
       ExecStartPre = [
         "${pkgs.coreutils}/bin/install -m 0644 ${eulaFile} eula.txt"
         "${pkgs.coreutils}/bin/install -m 0644 ${serverProperties} server.properties"
+        rconScript
         "${pkgs.coreutils}/bin/install -m 0644 ${jvmArgs} user_jvm_args.txt"
       ];
       ExecStart = "${pkgs.jdk25}/bin/java @user_jvm_args.txt @libraries/net/minecraftforge/forge/${mcVersion}-${forgeVersion}/unix_args.txt nogui";

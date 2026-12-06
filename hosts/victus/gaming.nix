@@ -16,6 +16,14 @@
       # NVIDIA on the dGPU) here; LWJGL dlopen()s them at game start.
       export LD_LIBRARY_PATH="/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
+      # Minecraft 26.3 bundles LWJGL with SDL 3.4.14, whose X11/XWayland
+      # relative-mouse path is broken (SDL#16163, fixed in 3.4.18): the camera
+      # stops as soon as the pointer reaches the edge of the screen. Preload
+      # the fixed system SDL3 (3.4.20) so LWJGL's dlopen("libSDL3.so")
+      # resolves to it instead of the bundled copy. Same fix as Mojira
+      # MC-312114.
+      export LD_PRELOAD="${pkgs.sdl3}/lib/libSDL3.so''${LD_PRELOAD:+:$LD_PRELOAD}"
+
       jar=""
       for candidate in "$HOME/Games/TLauncher/TLauncher.jar" \
                        "$HOME/Downloads/TLauncher.v18/TLauncher.jar"; do

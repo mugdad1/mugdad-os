@@ -1,7 +1,10 @@
 # grandpa — headless server: Intel i3-2120, 6 GiB RAM, one 1 TB HDD, no
 # discrete GPU. Imports modules/core plus host-local siblings; never
 # modules/desktop.
-{...}: {
+{
+  username,
+  ...
+}: {
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
@@ -13,6 +16,14 @@
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
+
+  # Headless: the only way in is SSH. These keys belong to t480s and victus;
+  # the installed system has no password for ${username} yet, so key login is
+  # the bootstrap path.
+  users.users.${username}.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGqKVCK8tsd5zNpz0YXnJlElFsoyPi7ULK0S+uU/HX5L"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILzZA07M7ZDGyfoCNOofI4uPwRS5s2VGgs8+gnqqtSzx"
+  ];
 
   # Literal-IP NTP so the clock can be fixed even when DNS is down.
   services.timesyncd.enable = true;

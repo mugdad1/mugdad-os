@@ -76,6 +76,19 @@
       };
     };
 
+    # Headless installer ISO for grandpa (SSH key preinstalled, no screen).
+    packages.${system} = {
+      grandpa-iso =
+        (nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [./iso/grandpa.nix];
+        })
+        .config
+        .system
+        .build
+        .isoImage;
+    };
+
     # `nix flake check` fails on lint/format drift. The source is copied
     # because the store path is read-only and treefmt/statix may want to touch
     # files; treefmt.toml and statix.toml exclude generated hardware configs.

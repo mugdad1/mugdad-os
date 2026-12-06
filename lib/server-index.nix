@@ -60,6 +60,13 @@
       port = "8888";
       desc = "private metasearch, json api enabled — zen's search engine";
     }
+    {
+      name = "web-project";
+      host = "asus";
+      port = "8080";
+      desc = "project management site — teams, tasks, notes, chat (PHP + MariaDB)";
+      note = "tailnet only";
+    }
   ];
 
   # `first = true` entries are hoisted to the top of their host's table, the

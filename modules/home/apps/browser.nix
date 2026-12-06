@@ -5,7 +5,8 @@ in {
   imports = [inputs.zen-browser.homeModules.beta];
 
   # Ladybird has its own module (apps/ladybird.nix) — install plus the
-  # Nix-owned settings merge. Zen is the secondary browser since 2026-12-03.
+  # Nix-owned settings merge. Zen is the default browser again since
+  # 2026-12-05; apps/xdg.nix owns the MIME associations.
 
   programs.zen-browser = {
     enable = true;

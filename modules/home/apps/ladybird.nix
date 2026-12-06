@@ -118,10 +118,9 @@
 
   bookmarksFile = pkgs.writeText "ladybird-bookmarks.json" (builtins.toJSON bookmarks);
 in {
-  # The default web handler again since 2026-12-03, after a week as the
-  # secondary engine (2026-11-29: "bring zen back ladybird is slow and trash").
-  # apps/xdg.nix registers org.ladybird.Ladybird.desktop for html/http/https;
-  # the profile and settings below are unchanged.
+  # Secondary browser again since 2026-12-05; Zen owns the web handlers
+  # (apps/xdg.nix registers zen-beta.desktop for html/http/https). The profile
+  # and settings below are unchanged.
   # Upstream's official AppImage, not pkgs.ladybird: nixpkgs' source snapshot
   # lags upstream releases by weeks and the bump needs an unreleased PR plus a
   # long C++ build. See pkgs/ladybird-bin.nix; `mcli update` refreshes the pin.

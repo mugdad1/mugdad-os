@@ -2,18 +2,18 @@
 # first answer. The two filtered profiles are queried over DoH (443) because
 # the university's firewall drops DoT/DoQ; the laptops also ask the house
 # resolver over the tailnet as a path that survives even when public DoH is
-# blocked. That resolver was grandpa until 2026-12-03, when grandpa went off
-# and asus took the role over.
+# blocked. That resolver is grandpa again since 2026-12-06: it is the wired,
+# always-on box, while asus now runs the game server.
 {
   host,
   lib,
   ...
 }: let
-  # The house resolver on the tailnet (asus since 2026-12-03, grandpa before).
-  dnsBox = "100.92.54.61";
+  # The house resolver on the tailnet (grandpa since 2026-12-06).
+  dnsBox = "100.92.132.38";
 
   # The box that serves as dnsBox must not ask itself.
-  asked = host != "asus";
+  asked = host != "grandpa";
 in {
   services.blocky = {
     enable = true;

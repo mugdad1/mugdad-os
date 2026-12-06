@@ -1,5 +1,5 @@
 # The fleet's service list, declared once and rendered to the HTML index that
-# nginx serves on asus. Add a service here and a rebuild publishes it.
+# nginx serves on grandpa. Add a service here and a rebuild publishes it.
 {g ? import ./gruvbox.nix}: let
   inherit (builtins) concatStringsSep filter length map;
   optionalString = cond: str:
@@ -9,13 +9,11 @@
   c = g.raw;
 
   # The boxes that host web pages, in the order their sections appear.
-  # asus leads because `study` is the most-used URL.
-  # grandpa is off for the time being (2026-12-03) and its services moved
-  # here, so only asus has a section.
+  # All of them live on grandpa since the 2026-12-06 host swap.
   hosts = [
     {
-      name = "asus";
-      ip = "100.92.54.61";
+      name = "grandpa";
+      ip = "100.92.132.38";
     }
   ];
 
@@ -23,46 +21,46 @@
   services = [
     {
       name = "study";
-      host = "asus";
+      host = "grandpa";
       port = "8091";
       desc = "the study PWA — chapters, glossary, day entries";
       first = true;
     }
     {
       name = "seafile";
-      host = "asus";
+      host = "grandpa";
       port = "8090";
       desc = "self-hosted file sync — web ui + desktop/mobile apps (the open Filen alternative)";
     }
     {
       name = "invidious";
-      host = "asus";
+      host = "grandpa";
       port = "8092";
       desc = "self-hosted YouTube front end + API — FreeTube / NewPipe / web ui";
       note = "tailnet only";
     }
     {
       name = "forgejo";
-      host = "asus";
+      host = "grandpa";
       port = "3000";
       desc = "git, self-hosted — replaced gitea";
     }
     {
       name = "gitea mirror";
-      host = "asus";
+      host = "grandpa";
       port = "4321";
       desc = "github → forgejo mirroring, native systemd";
       note = "tailnet only";
     }
     {
       name = "searxng";
-      host = "asus";
+      host = "grandpa";
       port = "8888";
       desc = "private metasearch, json api enabled — zen's search engine";
     }
     {
       name = "web-project";
-      host = "asus";
+      host = "grandpa";
       port = "8080";
       desc = "project management site — teams, tasks, notes, chat (PHP + MariaDB)";
       note = "tailnet only";
@@ -108,12 +106,13 @@ in ''
    hr{border:0;border-top:1px solid #${c.bg2};margin:26px 0}
   </style>
   <h1>mugdad &mdash; Server</h1>
-  <p class="m">generated from <b>~/mugdad-os/lib/server-index.nix</b> &mdash; do not edit by hand; nginx on asus serves this page (a rebuild is the publish).</p>
+  <p class="m">generated from <b>~/mugdad-os/lib/server-index.nix</b> &mdash; do not edit by hand; nginx on grandpa serves this page (a rebuild is the publish).</p>
   <p class="m">${toString (length services)} services have a page. Everything else is described below the tables &mdash; a link only appears here if the port actually answers.</p>
   ${tables}
   <hr>
   <p class="m"><b>seafile-client</b> &mdash; a systemd daemon, not a web service: it keeps the Seafile library two-way synced into <b>~/seafile</b>. Check it with <b>systemctl status seafile-client</b>.</p>
+  <p class="m"><b>minecraft</b> &mdash; asus (<b>100.92.54.61:25565</b>): Forge 26.3 / 66.1.9, 10 slots, vanilla survival. TCP, not a web page, so it has no row above.</p>
   <p class="m">tailscaled runs as a system service (systemd, <b>tailscaled.service</b>), no web ui.</p>
   <hr>
-  <p class="m">blocky is dns on <b>0.0.0.0:53</b> on asus — bound on every interface so loopback and the tailnet both answer; the firewall, not the bind, is what keeps the LAN out. Never web-published. It took over from grandpa on 2026-12-03, while grandpa is off.</p>
+  <p class="m">blocky is dns on <b>0.0.0.0:53</b> on grandpa and asus — bound on every interface so loopback and the tailnet both answer; the firewall, not the bind, is what keeps the LAN out. Never web-published.</p>
 ''

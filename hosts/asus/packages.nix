@@ -1,15 +1,9 @@
 # asus-only additions to the shared server set in ../common/server-packages.nix.
 #
-# No AC dongle stack here: pyserial/aioesphomeapi and picocom stay on grandpa,
-# next to the hardware. `ac` itself is in the shared server set — it talks HTTP
-# to the ESP8266 over the LAN, so asus can use it too. Seafile and Invidious
-# moved here on 2026-12-03; both need only docker, which ./default.nix enables. filen-cli was removed
-# with Filen on 2026-11-20 (row 274).
-{pkgs, ...}: {
+# This host runs the Minecraft server and nothing else hosted: the web stack
+# (study included) moved back to grandpa on 2026-12-06, so python3 is gone
+# from here. `ac` and the rest of the shared set still come in — the AC
+# ESP8266 is reachable over the LAN from either box.
+{...}: {
   imports = [../common/server-packages.nix];
-
-  environment.systemPackages = with pkgs; [
-    # hosts/asus/study.nix runs scripts/serve.py (stdlib only, but it is python).
-    python3
-  ];
 }

@@ -1,9 +1,8 @@
 # Invidious — self-hosted YouTube front end + API, tailnet only (:8092).
 # Replaces the rejected MeTube + Jellyfin stack (2026-11-19, decisions row 270).
 #
-# Moved here from grandpa on 2026-12-03 (grandpa off for the time being) and
-# shifted from 8091 to 8092, because `study` already owns 8091 on this host.
-# The PostgreSQL volume stayed on grandpa's disk: this one starts empty.
+# Moved back from asus on 2026-12-06 with its PostgreSQL volume and
+# /etc/invidious/invidious.env, so the instance keeps its database.
 #
 # Three containers: the app, PostgreSQL 14, and invidious-companion. Companion
 # is mandatory for playback — it replaced inv-sig-helper and
@@ -17,7 +16,11 @@
 # No secret lives in the repo: /etc/invidious/invidious.env is generated on
 # first start, mode 0600, with the DB password, HMAC key and companion key.
 # Read them with: sudo cat /etc/invidious/invidious.env
-{pkgs, variables, ...}: let
+{
+  pkgs,
+  variables,
+  ...
+}: let
   port = 8092;
   sqlDir = ./invidious-sql;
   compose = ''

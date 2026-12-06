@@ -40,4 +40,10 @@
     shell = pkgs.fish;
   };
   nix.settings.allowed-users = [username];
+
+  # Remote deploys (`nixos-rebuild --target-host`) copy unsigned store paths as
+  # this user; without trust the target daemon rejects them with "cannot add
+  # path ... because it lacks a signature by a trusted key". The user already
+  # has passwordless sudo on the servers, so this grants nothing new.
+  nix.settings.trusted-users = ["root" "@wheel"];
 }

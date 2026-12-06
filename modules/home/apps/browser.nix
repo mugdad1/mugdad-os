@@ -41,7 +41,7 @@ in {
       # The index page served by nginx on asus (it moved off grandpa on
       # 2026-12-03). It is an IP on purpose: the laptop refuses MagicDNS.
       Homepage = {
-        URL = "http://100.92.54.61/";
+        URL = "http://100.92.132.38/";
         StartPage = "homepage";
         Locked = false;
       };
@@ -126,7 +126,7 @@ in {
             name = "SearXNG";
             urls = [
               {
-                template = "http://100.92.54.61:8888/search";
+                template = "http://100.92.132.38:8888/search";
                 params = [
                   {
                     name = "q";
@@ -135,7 +135,7 @@ in {
                 ];
               }
             ];
-            icon = "http://100.92.54.61:8888/favicon.ico";
+            icon = "http://100.92.132.38:8888/favicon.ico";
             definedAliases = ["@sx"];
           };
           ddg.metaData = {};

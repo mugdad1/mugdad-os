@@ -1,6 +1,7 @@
-# Study PWA — moved here from grandpa on 2026-11-14 (row 256). It runs from
-# the checkout, not the store: serve.py derives its root from its own path.
-# ConditionPathExists keeps a missing checkout from failing the whole rebuild.
+# Study PWA — back on grandpa since 2026-12-06 (it lived here until
+# 2026-11-14, row 256). It runs from the checkout, not the store: serve.py
+# derives its root from its own path. ConditionPathExists keeps a missing
+# checkout from failing the whole rebuild.
 {
   pkgs,
   username,

@@ -48,7 +48,7 @@
       DB_NAME = "web_project";
       DB_USER = "wwwrun";
       DB_PASS = "unix_socket";
-      APP_URL = "http://100.92.54.61:8080";
+      APP_URL = "http://100.92.132.38:8080";
       APP_DEBUG = "0";
 
       # Outgoing mail. This is a Gmail account; the password is an App

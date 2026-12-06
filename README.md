@@ -14,8 +14,8 @@ All three deploy from `main`.
 | --- | --- | --- |
 | `victus` | Daily laptop — Cinnamon + Hyprland, home-manager, Intel iGPU + RTX 3050 | HP Victus 15, i5-12500H |
 | `t480s` | Second laptop — Cinnamon + Hyprland, home-manager, Intel iGPU only | ThinkPad T480s |
-| `asus` | Headless server — Forgejo, gitea-mirror, SearXNG, study, blocky | ASUS X509, i3-8xxxU |
-| `grandpa` | Headless server — nginx, HA, blocky, Docker engine, router reboot | Custom i3-2120 |
+| `asus` | Headless server — Minecraft Forge 26.3, blocky, router reboot timer | ASUS X509, i3-8xxxU |
+| `grandpa` | Headless server — Forgejo, Seafile, SearXNG, Invidious, study, web-project, nginx, blocky, Docker | Custom i3-2120 |
 
 `grandpa` imports `modules/core` only: no desktop, no home-manager. Its
 `variables.nix` declares no `browser`/`terminal`/`launcher`, and
@@ -31,10 +31,11 @@ lib/server-index.nix      # grandpa's index page
 hosts/
   victus/                 # default.nix, battery-charge-limit.nix, hardware-configuration.nix, variables.nix
   t480s/                  # default.nix, hardware-configuration.nix, variables.nix
-  asus/                   # default.nix, packages.nix, study.nix, searxng.nix,
-                          #   gitea-mirror.nix, hardware-configuration.nix, variables.nix
-  grandpa/                # default.nix, packages.nix, overrides.nix, router-reboot.nix,
-                          #   home-assistant.nix, services.nix,
+  asus/                   # default.nix, packages.nix, minecraft.nix,
+                          #   router-reboot.nix, hardware-configuration.nix, variables.nix
+  grandpa/                # default.nix, packages.nix, overrides.nix, services.nix,
+                          #   forgejo.nix, seafile.nix, invidious.nix, searxng.nix,
+                          #   gitea-mirror.nix, study.nix, web-project.nix,
                           #   hardware-configuration.nix, variables.nix
 modules/
   core/                   # shared system layer — every host (16 files)
@@ -85,7 +86,7 @@ sudo nixos-rebuild switch --flake ~/mugdad-os#asus
 None are tracked. The repo is public and declares no credential and no secret
 tooling. `seafile-client` authenticates through the token the Seafile CLI keeps
 in `~/.seafile-cli` (`seaf-cli login` once per host); SearXNG uses a fixed
-cookie-signing key in `hosts/asus/searxng.nix`, which is not a credential.
+cookie-signing key in `hosts/grandpa/searxng.nix`, which is not a credential.
 
 ## Development
 

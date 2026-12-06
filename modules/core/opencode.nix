@@ -12,7 +12,7 @@
 }: let
   # SearXNG moved from grandpa to asus on 2026-11-18. This is the address the
   # MCP server queries over the tailnet.
-  searxngUrl = "http://100.92.54.61:8888";
+  searxngUrl = "http://100.92.132.38:8888";
 in {
   home-manager.users.${username} = {
     xdg.configFile."opencode/opencode.json".text = builtins.toJSON {

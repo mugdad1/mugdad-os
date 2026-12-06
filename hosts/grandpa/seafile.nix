@@ -3,15 +3,18 @@
 # (unmaintained), so the official image runs under Docker, enabled in
 # ./default.nix.
 #
-# Moved here from grandpa on 2026-12-03 (grandpa off for the time being). The
-# container volumes stay on grandpa's disk: this host starts with an empty
-# /var/lib/seafile, so the old libraries are not here until that data is
-# copied across.
+# Moved back from asus on 2026-12-06 with its data: /var/lib/seafile (MariaDB
+# tables + libraries) and /etc/seafile/seafile.env came across, so the
+# existing accounts and files keep working.
 #
 # No secret lives in the repo: /etc/seafile/seafile.env is generated on first
 # start, mode 0600, with a random MariaDB root password and admin password.
 # Read them with: sudo cat /etc/seafile/seafile.env
-{pkgs, variables, ...}: let
+{
+  pkgs,
+  variables,
+  ...
+}: let
   port = 8090;
   compose = ''
     name: seafile

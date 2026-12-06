@@ -1,12 +1,16 @@
-# ASUS X509 (i3-8xxxU, 8 GiB, RTL8821CE) — headless Wi-Fi server: the board,
-# RAM, Wi-Fi card and the 512 GB SK hynix SATA SSD, nothing else. No screen,
-# no keyboard, and **no battery pack** — the EC still exposes BAT0 with
-# `present=1`, but it reports 0 energy and no capacity, so there is nothing to
-# charge-limit (the old asus-charge-limit unit was removed 2026-11-20).
-# No second disk is fitted as of 2026-11-19; the /srv/storage mount below is a
-# reserved slot, not current hardware.
-# 8 GiB since the fleet RAM swap on 2026-11-20 (4 + 4 DDR4-2400, both slots);
-# it was a single 4 GiB stick before that.
+# ASUS X509 (i3-8xxxU, 8 GiB, RTL8821CE) — headless box: the board, RAM, Wi-Fi
+# card and the 512 GB SK hynix SATA SSD, nothing else. No screen, no keyboard,
+# and **no battery pack** — the EC still exposes BAT0 with `present=1`, but it
+# reports 0 energy and no capacity, so there is nothing to charge-limit.
+# No second disk is fitted; the /srv/storage mount below is a reserved slot.
+#
+# As of 2026-12-06 this host runs only the Minecraft server: the web stack
+# (Forgejo, Seafile, SearXNG, Invidious, study, web-project) moved back to
+# grandpa. The swap puts the game on the faster CPU and the SSD, and leaves
+# the always-on services on grandpa's wired link. Its Wi-Fi now has its
+# antennas attached (-52 dBm, 325 Mbit PHY, zero retries), which is what made
+# this trade viable.
+#
 # Imports modules/core plus host-local siblings; never modules/desktop.
 {
   lib,
@@ -18,14 +22,7 @@
     ./hardware-configuration.nix
     ../../modules/core
     ./packages.nix
-    ./study.nix
-    ./web-project.nix
-    # Moved from grandpa 2026-11-18.
-    ./searxng.nix
-    ./gitea-mirror.nix
-    # Moved from grandpa 2026-12-03, while grandpa is off.
-    ./seafile.nix
-    ./invidious.nix
+    ./minecraft.nix
     ./router-reboot.nix
   ];
 
@@ -50,15 +47,15 @@
 
   # Reserved slot for a future disk. Label, not UUID, so the disk can move to
   # a USB enclosure without editing anything; nofail so no disk never blocks
-  # boot. No platter is fitted as of 2026-11-19.
+  # boot.
   fileSystems."/srv/storage" = {
     device = "/dev/disk/by-label/asus-storage";
     fsType = "ext4";
     options = ["nofail" "x-systemd.device-timeout=10"];
   };
 
-  # 8 GiB with no desktop (4 GiB before 2026-11-20): compressed swap still
-  # protects the budget if a build spikes.
+  # 8 GiB with no desktop: compressed swap protects the budget if a build
+  # spikes, and the Minecraft JVM can use the rest of the RAM.
   zramSwap = {
     enable = true;
     algorithm = "lz4";
@@ -66,49 +63,16 @@
     priority = 100;
   };
 
-  # Forgejo moved here from grandpa on 2026-11-18 along with its SQLite state
-  # in /var/lib/forgejo. Pin the uid because that data is chowned to 1002/1002:
-  # 994/991 (grandpa's old numbers) are taken by rtkit on this box.
-  users.users.forgejo.uid = 1002;
-  users.groups.forgejo.gid = 1002;
-
-  services.forgejo = {
-    enable = true;
-    settings = {
-      server = {
-        DOMAIN = "100.92.54.61";
-        ROOT_URL = "http://100.92.54.61:3000/";
-        HTTP_PORT = 3000;
-        LANDING_PAGE = "explore";
-      };
-      service = {
-        # Open so the first account becomes admin; close it after first login.
-        DISABLE_REGISTRATION = false;
-        REQUIRE_SIGNIN_VIEW = false;
-      };
-      repository.DEFAULT_BRANCH = "main";
-    };
-    database.type = "sqlite3";
-    stateDir = "/var/lib/forgejo";
-  };
-
-  # Docker for the two composed services moved over from grandpa (Seafile,
-  # Invidious). Nothing else here uses it — Forgejo, SearXNG, the study server
-  # and gitea-mirror are all native systemd units.
-  virtualisation.docker.enable = true;
-
-  # The service index: nginx on :80 over the tailnet, rendered from
-  # lib/server-index.nix so a rebuild is the publish. Moved from grandpa with
-  # the services it lists.
-  services.nginx = {
-    enable = true;
-    virtualHosts.index = {
-      default = true;
-      root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
-      extraConfig = "index index.html;";
-    };
-  };
-  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [80];
+  # The house resolver is still declared here (modules/core enables blocky on
+  # every server) and answers the LAN as well as loopback. It took this role
+  # over from grandpa on 2026-12-03.
+  services.blocky.settings.upstreams.groups.default = lib.mkForce [
+    "tcp-tls:cbf8aa.dns.nextdns.io:853"
+    "quic:2b44bd66.d.adguard-dns.com"
+  ];
+  services.blocky.settings.ports.dns = lib.mkForce "0.0.0.0:53";
+  networking.firewall.allowedTCPPorts = [53];
+  networking.firewall.allowedUDPPorts = [53];
 
   # Garbage collection is already fleet-wide: modules/core/nh.nix enables
   # programs.nh.clean (weekly, --keep-since 14d --keep 10). Turning on
@@ -122,30 +86,15 @@
     notifications.wall.enable = false;
   };
 
-  # It is a server: nothing may suspend it. There is no lid to switch on, so
-  # the old HandleLidSwitch entries and the battery charge limit are gone
-  # (2026-11-20) — this box has no pack, as BAT0 reports 0 energy.
+  # It is a server: nothing may suspend it. There is no lid to switch on, and
+  # this box has no pack, as BAT0 reports 0 energy.
   systemd.targets.sleep.enable = false;
   systemd.targets.suspend.enable = false;
   systemd.targets.hibernate.enable = false;
   systemd.targets.hybrid-sleep.enable = false;
 
-  # The house resolver now: this box is at home, where DoT/DoQ are not
-  # blocked, so it races the encrypted transports itself instead of DoH, and
-  # answers the LAN as well as loopback. It took this role over from grandpa
-  # on 2026-12-03; grandpa's overrides keep the same two upstreams.
-  services.blocky.settings.upstreams.groups.default = lib.mkForce [
-    "tcp-tls:cbf8aa.dns.nextdns.io:853"
-    "quic:2b44bd66.d.adguard-dns.com"
-  ];
-  services.blocky.settings.ports.dns = lib.mkForce "0.0.0.0:53";
-  # 3000 is Forgejo, moved here from grandpa with the other two web services.
-  networking.firewall.allowedTCPPorts = [53 3000];
-  networking.firewall.allowedUDPPorts = [53];
-
   users.users.${username} = {
-    # `docker` comes with the two composed services moved over from grandpa.
-    extraGroups = ["users" "docker"];
+    extraGroups = ["users"];
 
     # victus holds the only keypair in the fleet; key auth means no password
     # typing on a box with no keyboard attached.

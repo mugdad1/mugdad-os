@@ -1,8 +1,14 @@
-# grandpa — headless server: Intel i3-2120, 6 GiB RAM, one 1 TB HDD, no
-# discrete GPU. Imports modules/core plus host-local siblings; never
+# grandpa — headless server: Intel i3-2120, 6 GiB RAM, one 250 GB HDD (WD2500BEVS),
+# no discrete GPU. Imports modules/core plus host-local siblings; never
 # modules/desktop.
+#
+# As of 2026-12-06 this is the always-on web box again: the whole service
+# stack (Forgejo, Seafile, SearXNG, Invidious, study, web-project) moved back
+# from asus, which now runs the Minecraft server on its SSD. Wired 1 GbE and
+# ~5 GiB free RAM make it the better host for the long-running services.
 {
   username,
+  pkgs,
   ...
 }: {
   imports = [
@@ -13,6 +19,14 @@
     ./packages.nix
     ./overrides.nix
     ./services.nix
+    # Moved back from asus 2026-12-06 with their data.
+    ./forgejo.nix
+    ./searxng.nix
+    ./gitea-mirror.nix
+    ./seafile.nix
+    ./invidious.nix
+    ./study.nix
+    ./web-project.nix
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
@@ -41,10 +55,27 @@
     priority = 100;
   };
 
-  # Forgejo, gitea-mirror and SearXNG moved to asus on 2026-11-18. Their data
-  # was moved with them; no port or unit for them remains on this host.
+  # Docker carries the two composed services (Seafile, Invidious). The named
+  # volumes came over from asus as raw directories, so their contents are
+  # already in place before the first `compose up`.
+  virtualisation.docker.enable = true;
 
-  # Seafile, Invidious and the service index moved to asus on 2026-12-03
-  # (this box off for the time being). No compose project and no nginx remain
-  # here; the container volumes are still on this host's disk, untouched.
+  # The service index: nginx on :80 over the tailnet, rendered from
+  # lib/server-index.nix so a rebuild is the publish.
+  services.nginx = {
+    enable = true;
+    virtualHosts.index = {
+      default = true;
+      root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
+      extraConfig = "index index.html;";
+    };
+  };
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [80];
+
+  # The HDD now holds every service's state, so watch it. No mail transport on
+  # this box: findings land in the journal.
+  services.smartd = {
+    enable = true;
+    notifications.wall.enable = false;
+  };
 }

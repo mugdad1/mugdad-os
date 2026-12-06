@@ -6,7 +6,7 @@
   deploy = pkgs.writeShellScriptBin "push-server-index" ''
     set -eu
     echo "push-server-index: retired 2026-10-22 — the index is served by nginx"
-    echo "on asus (http://100.92.54.61/), declared in"
+    echo "on grandpa (http://100.92.132.38/), declared in"
     echo "hosts/asus/default.nix, so a rebuild is the publish."
     echo "Local copy: ~/.local/share/mugdad/server-index.html"
     exit 1

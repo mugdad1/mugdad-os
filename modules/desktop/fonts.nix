@@ -96,14 +96,34 @@
         '';
       })
 
+      # The Century Schoolbook family (Office's theme font in many decks) and
+      # the Wingdings faces (Wingdings, 2 and 3), which Office documents use
+      # for bullets and dingbats. Vendored because Microsoft doesn't offer
+      # any of them for download. The lowercase .ttf extension matters:
+      # nixpkgs' fontDir regex only matches lowercase, and an uppercase .TTF
+      # never reaches /run/host/fonts, where Flatpak apps such as DeckCraft
+      # look for installed fonts.
       (pkgs.stdenv.mkDerivation {
-        name = "century-schoolbook";
+        name = "office-extra-fonts";
         src = ../../assets/fonts;
         installPhase = ''
           mkdir -p $out/share/fonts/truetype
-          cp *.TTF $out/share/fonts/truetype/
+          cp *.ttf $out/share/fonts/truetype/
         '';
       })
     ];
   };
+
+  # Flatpak exposes the host font directory as /run/host/fonts and caches the
+  # scan per app under ~/.var/app/*/cache/fontconfig. Nix store directories
+  # always have mtime 1, so adding a font leaves that cache looking valid and
+  # Flatpak apps keep seeing the old font list. Drop the caches on every
+  # switch; each app rescans the next time it starts. This is a system
+  # activation rather than a Home Manager one because a font-only change does
+  # not produce a new Home Manager generation.
+  system.activationScripts.clearFlatpakFontCache.text = ''
+    ${pkgs.findutils}/bin/find /home -maxdepth 6 -type d \
+      -path '*/.var/app/*/cache/fontconfig' -prune \
+      -exec rm -rf {} + 2>/dev/null || true
+  '';
 }

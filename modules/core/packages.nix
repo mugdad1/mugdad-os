@@ -25,6 +25,10 @@
     # Every host gets opencode from here; grandpa imports no home-manager stack.
     opencode
 
+    # Every host must be able to run Python scripts, headless ones included
+    # (the desktop home tree is not imported on asus or grandpa).
+    python3
+
     # `ac` — one command for the AC, straight to the ESP8266's web server.
     # No Home Assistant in the path. It lives in core so every host has it
     # (headless servers included), independent of the home-manager tree.

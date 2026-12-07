@@ -40,9 +40,9 @@
     # join with any name (LAN / tailnet only).
     online-mode=false
     white-list=false
-    # Household co-op: players should not be able to hit each other. Kept in
-    # step with the runtime gamerule so restarts do not silently re-enable it.
-    pvp=false
+    # Kept in step with the runtime gamerule (gamerule pvp) so a restart does
+    # not silently flip friendly fire back on or off.
+    pvp=true
     server-port=25565
     enable-command-block=false
     spawn-protection=0

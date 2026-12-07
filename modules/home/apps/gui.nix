@@ -46,12 +46,14 @@
     # localsend needs zlib in the wrapper's library path.
     # nixpkgs c555305 turned extraWrapProgramArgs into a list of args.
     (localsend.overrideAttrs (old: {
-      extraWrapProgramArgs = (old.extraWrapProgramArgs or []) ++ [
-        "--prefix"
-        "LD_LIBRARY_PATH"
-        ":"
-        "${zlib}/lib"
-      ];
+      extraWrapProgramArgs =
+        (old.extraWrapProgramArgs or [])
+        ++ [
+          "--prefix"
+          "LD_LIBRARY_PATH"
+          ":"
+          "${zlib}/lib"
+        ];
     }))
     zenity
     kdePackages.polkit-kde-agent-1
@@ -65,10 +67,17 @@
     nemo-with-extensions
     nemo-fileroller
 
+    ## Screenshots
+    # scripts/screenshot.sh has two halves: grim/slurp for the Hyprland
+    # (wlr-screencopy) sessions, maim/slop/xclip for Cinnamon on X11.
+    # Missing grim broke `screenshot --save` on t480s; keep both sets on
+    # every desktop host so either session works.
+    grim
+    slurp
+
     ## Cinnamon session
     # xed-editor is Cinnamon's GTK3 editor and the text/plain handler in
-    # xdg.nix. CopyQ is the X11 clipboard history (Hyprland uses cliphist),
-    # and maim/slop/xclip are the X11 half of scripts/screenshot.sh.
+    # xdg.nix. CopyQ is the X11 clipboard history (Hyprland uses cliphist).
     xed-editor
     copyq
     maim

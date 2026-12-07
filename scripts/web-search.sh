@@ -13,9 +13,9 @@ ENGINE=$(echo -e "SearXNG\nDuckDuckGo\nNixOS Packages\nFreeTube" | rofi -dmenu -
 ENCODED=$(python3 -c "import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))" "$QUERY")
 
 case "$ENGINE" in
-    # Moved to asus 2026-11-18 (hosts/asus/searxng.nix); it ran on grandpa
-    # from 2026-10-22 until then.
-    "SearXNG") xdg-open "http://100.92.54.61:8888/search?q=$ENCODED" ;;
+    # Back on grandpa since 2026-12-06 (hosts/grandpa/searxng.nix); asus
+    # hosted it from 2026-11-18 until the web stack moved back.
+    "SearXNG") xdg-open "http://100.92.132.38:8888/search?q=$ENCODED" ;;
     "DuckDuckGo") xdg-open "https://duckduckgo.com/?q=$ENCODED" ;;
     "NixOS Packages") xdg-open "https://search.nixos.org/packages?query=$ENCODED" ;;
     "FreeTube") freetube "https://www.youtube.com/results?search_query=$ENCODED" & ;;

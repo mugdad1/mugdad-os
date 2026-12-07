@@ -42,7 +42,7 @@
     white-list=false
     # Kept in step with the runtime gamerule (gamerule pvp) so a restart does
     # not silently flip friendly fire back on or off.
-    pvp=true
+    pvp=false
     server-port=25565
     enable-command-block=false
     spawn-protection=0

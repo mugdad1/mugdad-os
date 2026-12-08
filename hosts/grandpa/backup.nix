@@ -151,7 +151,8 @@ in {
 
   systemd.services.backup-daily = {
     description = "Hardlink snapshot of grandpa's irreplaceable state";
-    path = with pkgs; [rsync coreutils findutils mariadb sqlite docker];
+    # util-linux carries `mountpoint`: a bare service PATH has almost nothing.
+    path = with pkgs; [rsync coreutils findutils util-linux mariadb sqlite docker];
     serviceConfig = {
       Type = "oneshot";
       Nice = 19;

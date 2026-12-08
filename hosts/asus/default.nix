@@ -71,8 +71,13 @@
     "quic:2b44bd66.d.adguard-dns.com"
   ];
   services.blocky.settings.ports.dns = lib.mkForce "0.0.0.0:53";
-  networking.firewall.allowedTCPPorts = [53];
-  networking.firewall.allowedUDPPorts = [53];
+  # Answer the house on the Wi-Fi LAN (wlan0) and the tailnet only. Scoping by
+  # interface keeps blocky off any other link; a bare allowedTCPPorts = [53]
+  # opened DNS on every interface.
+  networking.firewall.interfaces."wlan0".allowedTCPPorts = [53];
+  networking.firewall.interfaces."wlan0".allowedUDPPorts = [53];
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [53];
+  networking.firewall.interfaces."tailscale0".allowedUDPPorts = [53];
 
   # Garbage collection is already fleet-wide: modules/core/nh.nix enables
   # programs.nh.clean (weekly, --keep-since 14d --keep 10). Turning on

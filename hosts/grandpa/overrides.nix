@@ -44,6 +44,11 @@
   # router points its DNS here.
   services.blocky.settings.ports.dns = lib.mkForce "0.0.0.0:53";
 
-  networking.firewall.allowedTCPPorts = [53];
-  networking.firewall.allowedUDPPorts = [53];
+  # Answer the house on the wired LAN (enp2s0) and the tailnet only. Scoping
+  # by interface keeps blocky off any other link; a bare allowedTCPPorts = [53]
+  # opened DNS on every interface.
+  networking.firewall.interfaces."enp2s0".allowedTCPPorts = [53];
+  networking.firewall.interfaces."enp2s0".allowedUDPPorts = [53];
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [53];
+  networking.firewall.interfaces."tailscale0".allowedUDPPorts = [53];
 }

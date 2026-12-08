@@ -15,6 +15,8 @@
 
     # Health sweep (shared script; sections that do not apply say so)
     (writeShellScriptBin "checkup" (builtins.readFile ../../scripts/checkup.sh))
+    # checkup derives the LAN interface from the default route.
+    iproute2
 
     # Asked for by name
     gh

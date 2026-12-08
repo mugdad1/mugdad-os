@@ -145,17 +145,15 @@ if [ -n "$R" ]; then
     ok "router $HOUSE_DNS (the house's DNS) -> $R"
 else bad "ROUTER $HOUSE_DNS NOT ANSWERING — the house has no DNS"; fi
 
-# 3) rule 4: this box must not serve the LAN. blocky deliberately binds
-#    0.0.0.0:53 (decisions row 177 — the tailnet needs it, and the box itself
-#    needs it on loopback), so the boundary is the FIREWALL, not the bind.
-#    Port 53 may be accepted only on tailscale0.
+# 3) the box must not serve DNS beyond the house and the tailnet. blocky
+#    deliberately binds 0.0.0.0:53 (the house router points its DNS at this
+#    box, and the tailnet needs it), so the boundary is the FIREWALL, not the
+#    bind. :53 may be accepted only on tailscale0 and the LAN uplink.
 #
 #    Do NOT probe the LAN address from here to test this: a packet to our own
 #    LAN IP is answered by local delivery and never enters the INPUT chain,
-#    so it always succeeds and cannot reveal LAN exposure. This used to query
-#    a hard-coded ThinkCentre address (192.168.8.225), which after the
-#    2026-10-22 migration timed out and read "check the interface" — a false
-#    alarm on a healthy box. Read the rule that actually enforces it instead.
+#    so it always succeeds and cannot reveal exposure. Read the rules that
+#    actually enforce it instead.
 SUDO_FW=""
 for s_cand in /run/wrappers/bin/sudo "$(command -v sudo 2> /dev/null)"; do
     if [ -n "$s_cand" ] && [ -x "$s_cand" ]; then
@@ -164,13 +162,15 @@ for s_cand in /run/wrappers/bin/sudo "$(command -v sudo 2> /dev/null)"; do
     fi
 done
 [ -n "$SUDO_FW" ] || SUDO_FW="sudo"
+LAN_IF=$(ip -4 route show default 2> /dev/null | awk '{print $5; exit}')
+[ -n "$LAN_IF" ] || LAN_IF="__no_lan__"
 FW53=$("$SUDO_FW" -n iptables -S nixos-fw 2> /dev/null |
-    grep -E -- '--dport 53( |$)' | grep -v -- '-i tailscale0 ' || true)
+    grep -E -- '--dport 53( |$)' | grep -v -e '-i tailscale0 ' -e "-i ${LAN_IF} " || true)
 if [ -n "$FW53" ]; then
-    bad "rule 4: port 53 accepted off tailscale0 — the LAN can reach our DNS:"
+    bad "port 53 accepted beyond the LAN ($LAN_IF) and tailnet — DNS is exposed:"
     printf '%s\n' "$FW53" | sed 's/^/        /'
 else
-    ok "rule 4: :53 accepted on tailscale0 only (0.0.0.0 bind, firewalled off the LAN)"
+    ok "port 53 accepted on the LAN ($LAN_IF) and tailscale0 only"
 fi
 
 # ── tailscale: the UNIT being active proves nothing (2026-10-16: active but

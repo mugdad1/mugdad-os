@@ -31,8 +31,10 @@
         image: quay.io/invidious/invidious:2.20261114.0
         container_name: invidious
         restart: unless-stopped
+        # Docker bypasses the NixOS firewall with its own DNAT rules; bind the
+        # tailnet address so this is not reachable from the LAN.
         ports:
-          - "${toString port}:3000"
+          - "${variables.tailnetIP}:${toString port}:3000"
         environment:
           INVIDIOUS_CONFIG: |
             db:
@@ -121,14 +123,22 @@ in {
   systemd.services.invidious = {
     description = "Invidious + companion + PostgreSQL (Docker Compose)";
     wantedBy = ["multi-user.target"];
-    after = ["docker.service" "network-online.target"];
+    after = ["docker.service" "network-online.target" "tailscaled.service"];
     wants = ["docker.service" "network-online.target"];
-    path = [pkgs.docker pkgs.openssl pkgs.coreutils];
+    path = [pkgs.docker pkgs.openssl pkgs.coreutils pkgs.iproute2];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # Binding to the tailnet IP fails if tailscale0 has no address yet.
+      Restart = "on-failure";
+      RestartSec = "15s";
     };
     script = ''
+      # Wait for the tailnet address the compose file binds to.
+      for _ in $(seq 1 60); do
+        ip -4 addr show tailscale0 2> /dev/null | grep -q 'inet ' && break
+        sleep 2
+      done
       if [ ! -f /etc/invidious/invidious.env ]; then
         umask 077
         db_pass=$(openssl rand -hex 24)

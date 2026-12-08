@@ -42,8 +42,11 @@
         image: seafileltd/seafile-mc:latest
         container_name: seafile
         restart: unless-stopped
+        # Docker writes its own DNAT rules and bypasses the NixOS firewall, so
+        # a plain "8090:80" is reachable from the LAN. Bind the tailnet
+        # address explicitly to keep it tailnet-only as intended.
         ports:
-          - "${toString port}:80"
+          - "${variables.tailnetIP}:${toString port}:80"
         volumes:
           - /var/lib/seafile/data:/shared
         # seahub refuses to start if pids/seahub.pid names a dead process, and
@@ -80,14 +83,22 @@ in {
   systemd.services.seafile = {
     description = "Seafile file sync (Docker Compose)";
     wantedBy = ["multi-user.target"];
-    after = ["docker.service" "network-online.target"];
+    after = ["docker.service" "network-online.target" "tailscaled.service"];
     wants = ["docker.service" "network-online.target"];
-    path = [pkgs.docker pkgs.openssl pkgs.coreutils];
+    path = [pkgs.docker pkgs.openssl pkgs.coreutils pkgs.iproute2];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # Binding to the tailnet IP fails if tailscale0 has no address yet.
+      Restart = "on-failure";
+      RestartSec = "15s";
     };
     script = ''
+      # Wait for the tailnet address the compose file binds to.
+      for _ in $(seq 1 60); do
+        ip -4 addr show tailscale0 2> /dev/null | grep -q 'inet ' && break
+        sleep 2
+      done
       if [ ! -f /etc/seafile/seafile.env ]; then
         umask 077
         db_pass=$(openssl rand -hex 24)
@@ -102,6 +113,7 @@ in {
     '';
   };
 
-  # Web UI is on the tailnet only, like the rest of this box's pages.
+  # Web UI is on the tailnet only, like the rest of this box's pages. The
+  # compose file binds the tailnet address; this rule is belt-and-braces.
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [port];
 }

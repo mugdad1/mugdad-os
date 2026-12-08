@@ -22,6 +22,16 @@
   };
 
   environment.systemPackages = with pkgs; [
+    # LaTeX toolchain for reports and slides: pdflatex, latexmk, IEEEtran.
+    # texlive.combine is removed in 27.05; texliveMedium.withPackages is the
+    # supported spelling (the "medium" scheme matches what we had).
+    (texliveMedium.withPackages (ps:
+      with ps; [
+        ieeetran
+        booktabs
+        latexmk
+      ]))
+
     # Every host gets opencode from here; grandpa imports no home-manager stack.
     opencode
 

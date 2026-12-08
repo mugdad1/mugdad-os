@@ -188,6 +188,11 @@ fi
 # ── repos (two hosts share them: pull before push, always) ──────────────────
 for R in "$HOME/projects/wiki" "$HOME/mugdad-os"; do
     [ -d "$R/.git" ] || continue
+    # Compare against the real remote: without a fetch, a host that has not
+    # pulled lately reports "ahead N" for commits that were pushed days ago
+    # (grandpa did exactly that: "ahead 6", all already on origin).
+    GIT_TERMINAL_PROMPT=0 timeout 15 git -C "$R" fetch --quiet --prune 2> /dev/null ||
+        note "$(basename "$R"): fetch failed; ahead/behind may be stale"
     S=$(git -C "$R" status -sb 2> /dev/null | head -1)
     case "$S" in
         *"ahead "*) bad "$(basename "$R"): local commits not pushed — $S" ;;

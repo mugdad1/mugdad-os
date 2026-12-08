@@ -38,8 +38,8 @@ in {
         Fingerprinting = true;
       };
 
-      # The index page served by nginx on asus (it moved off grandpa on
-      # 2026-12-03). It is an IP on purpose: the laptop refuses MagicDNS.
+      # The index page served by nginx on grandpa (everything moved back
+      # there on 2026-12-06). It is an IP on purpose: the laptop refuses MagicDNS.
       Homepage = {
         URL = "http://100.92.132.38/";
         StartPage = "homepage";

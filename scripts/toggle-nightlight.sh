@@ -14,7 +14,7 @@ if [[ $1 == "toggle" ]]; then
     if ! pgrep -x wlsunset > /dev/null; then
         nohup wlsunset -l "$LAT" -L "$LON" -t "${TEMPS[0]}" > /dev/null 2>&1 &
     else
-        OLD=$(ps -o args= -C wlsunset | grep -oP '(?<=-t )\d+' || true)
+        OLD=$(pgrep -a wlsunset | grep -oP '(?<=-t )\d+' || true)
         pkill -x wlsunset || true
         # wlroots fails a new client while an existing gamma control for the
         # output remains, so wait for the old instance to actually release it.
@@ -28,7 +28,7 @@ if [[ $1 == "toggle" ]]; then
     fi
 elif [[ $1 == "status" ]]; then
     if pgrep -x wlsunset > /dev/null; then
-        TEMP=$(ps -o args= -C wlsunset | grep -oP '(?<=-t )\d+' || true)
+        TEMP=$(pgrep -a wlsunset | grep -oP '(?<=-t )\d+' || true)
         if [[ "$TEMP" == "2500" ]]; then
             printf '{"text": "󰛨", "class": "warmer", "alt": "2500K"}\n'
         else

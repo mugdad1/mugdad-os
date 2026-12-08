@@ -1,6 +1,6 @@
 # mugdad-os
 
-Personal NixOS flake for three machines. **Not for public use.** Originally
+Personal NixOS flake for four machines. **Not for public use.** Originally
 forked from [Frost-Phoenix/nixos-config](https://github.com/Frost-Phoenix/nixos-config).
 
 Long-form documentation lives in the wiki: `~/projects/wiki/projects/mugdad-os.md`
@@ -8,7 +8,7 @@ Long-form documentation lives in the wiki: `~/projects/wiki/projects/mugdad-os.m
 
 ## Hosts
 
-All three deploy from `main`.
+All four deploy from `main`.
 
 | Host | Role | Platform |
 | --- | --- | --- |
@@ -45,8 +45,10 @@ modules/
     apps/                 # browser, git, gui, homepage, vscodium, xdg
     desktop/              # theme, osd, swaylock + variables.nix, hyprland/, waybar/, rofi/, swaync/
 pkgs/                     # callPackage files: gitea-mirror.nix
-scripts/                  # wrapped shell scripts (scripts/default.nix)
-  grandpa/ac.sh           # read directly by hosts/grandpa/packages.nix
+scripts/                  # shell scripts (see import rule 3)
+  ac.sh                   # wrapped in modules/core/packages.nix (all hosts)
+  checkup.sh              # wrapped in hosts/common/server-packages.nix (servers)
+  *.sh                    # the rest wrapped by scripts/default.nix
 assets/fonts/ assets/wallpapers/
 ```
 
@@ -62,9 +64,11 @@ build says nothing about a file that was never imported.
    dropped in these trees is imported; a subdirectory with its own
    `default.nix` owns its children. `modules/home/default.nix` additionally
    imports `scripts/default.nix`, which is outside the tree.
-3. **`scripts/` — explicit.** Each script is wrapped by name in
-   `scripts/default.nix`. `scripts/grandpa/ac.sh` is read directly by the
-   grandpa package list, which has no home-manager.
+3. **`scripts/` — explicit.** Most scripts are wrapped by name in
+   `scripts/default.nix` (home-manager). `scripts/ac.sh` and
+   `scripts/checkup.sh` are instead wrapped in `modules/core/packages.nix` and
+   `hosts/common/server-packages.nix` so they also exist on hosts with no
+   home-manager; adding a new script means adding it in one of those files.
 
 Verify a new unit with `nix eval` on `config.systemd.services.<name>` rather
 than trusting the build result.

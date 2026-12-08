@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# checkup.sh — one-shot health sweep of the ThinkCentre, printed as findings.
+# checkup.sh — one-shot health sweep of the home servers (grandpa, asus),
+# printed as findings. Sections tied to hardware a host lacks (the backup disk,
+# blocky, Docker) detect that and say so instead of failing.
 #
 #     checkup          # everything, tldr-style: only problems are loud
 #     checkup -v       # also print the OK lines
@@ -9,8 +11,8 @@
 # already bitten once:
 #   * tailscaled active but the node STOPPED — a green systemctl meant nothing,
 #     so the check is the interface + backend state, not the unit.
-#   * /dev/sdb holds the ONLY local snapshots — its SMART trend is watched
-#     (attr 5 was 45 on 2026-10-16; a moving number is the alarm, not 45).
+#   * the backup disk was pinned as /dev/sdb — its SMART trend is watched, and
+#     pinning by name later watched the wrong drive (see the disks section).
 #   * one watcher arm only — two arms starve each other on the shared cursor.
 #   * repos shared between two hosts — ahead/behind both matter.
 #
@@ -132,12 +134,16 @@ if [ -n "$L" ]; then
     ok "blocky (127.0.0.1, this box's resolver) -> $L"
 else bad "blocky NOT answering on 127.0.0.1"; fi
 
-# 2) the HOUSE's DNS = the router (servers.md rule 4: this box never serves
-#    the LAN; a house device that cannot resolve starts HERE)
-R=$(dig +short +time=3 +tries=1 github.com @192.168.8.1 2> /dev/null | head -1)
+# 2) the HOUSE's DNS = the router (this box never serves the LAN; a house
+#    device that cannot resolve starts HERE). The router is the default
+#    gateway, so derive it instead of hard-coding one network's address;
+#    HOUSE_DNS overrides if the router has a separate DNS host.
+GW=$(ip -4 route show default 2> /dev/null | awk '{print $3; exit}')
+HOUSE_DNS="${HOUSE_DNS:-${GW:-192.168.8.1}}"
+R=$(dig +short +time=3 +tries=1 github.com @"$HOUSE_DNS" 2> /dev/null | head -1)
 if [ -n "$R" ]; then
-    ok "router 192.168.8.1 (the house's DNS) -> $R"
-else bad "ROUTER 192.168.8.1 NOT ANSWERING — the house has no DNS"; fi
+    ok "router $HOUSE_DNS (the house's DNS) -> $R"
+else bad "ROUTER $HOUSE_DNS NOT ANSWERING — the house has no DNS"; fi
 
 # 3) rule 4: this box must not serve the LAN. blocky deliberately binds
 #    0.0.0.0:53 (decisions row 177 — the tailnet needs it, and the box itself

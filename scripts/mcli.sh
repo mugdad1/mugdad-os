@@ -82,7 +82,8 @@ cmd_diag() {
     df -h / /boot 2> /dev/null
     echo ""
     echo -e "${CYAN}=== Nix Store ===${NC}"
-    nix store df 2> /dev/null || echo "nix store df not available"
+    du -sh /nix/store 2> /dev/null || echo "cannot size /nix/store"
+    df -h /nix/store 2> /dev/null | tail -1
     echo ""
     echo -e "${CYAN}=== Generations ===${NC}"
     nix profile history --profile /nix/var/nix/profiles/system 2> /dev/null | tail -5 || echo "Cannot list generations"

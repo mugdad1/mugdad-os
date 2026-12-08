@@ -34,7 +34,7 @@ do_lock() {
 }
 
 rofi_cmd() {
-    rofi -dmenu -theme ${theme} -markup-rows
+    rofi -dmenu -theme "${theme}" -markup-rows
 }
 
 run_rofi() {
@@ -44,7 +44,7 @@ run_rofi() {
 confirm_cmd() {
     rofi -theme-str 'window {width: 200px;}' \
         -theme-str 'listview { columns: 2; }' \
-        -dmenu -theme ${theme} -markup-rows
+        -dmenu -theme "${theme}" -markup-rows
 }
 
 rofi_confirm() {

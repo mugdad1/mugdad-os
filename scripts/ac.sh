@@ -20,8 +20,9 @@
 set -euo pipefail
 
 # The device's address by default; AC_ESP overrides it with another IP/host.
-# 192.168.8.7 is the DHCP address it got on 'Zalhammad' (2026-11-27). There is
-# no mDNS resolver on the fleet hosts, so the name is not used here.
+# 192.168.8.7 is the DHCP address it got on 'Zalhammad' (2026-11-27), so the
+# default only works on that LAN — set AC_ESP elsewhere. It is a DHCP lease,
+# not a reservation, so re-check it if the AC stops responding.
 ESP="${AC_ESP:-http://192.168.8.7}"
 
 POWER="switch/AC"

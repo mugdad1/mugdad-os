@@ -26,12 +26,16 @@
   sources = [
     "/var/lib/seafile/data" # Seafile libraries (MySQL is dumped separately)
     "/var/lib/forgejo" # repos, LFS, avatars + forgejo.db
+    "/var/lib/gitea-mirror" # mirror config + .encryption_secret (db dumped too)
     "/srv/web-project" # team site code + .smtp-pass
     "/etc/seafile" # seafile.env holds the MariaDB and admin passwords
     "/etc/invidious" # regenerated keys: kept so paired clients stay paired
-    "/var/lib/tailscale" # node identity; losing it re-authorises the box
+    "/etc/machine-id"
     "/etc/ssh"
+    "/var/lib/tailscale" # node identity; losing it re-authorises the box
     "/home/${username}/.ssh"
+    "/home/${username}/.seafile-cli" # daemon token: no re-login needed
+    "/home/${username}/.config/router-reboot" # router password, if copied over
     "/home/${username}/projects" # wiki + study, should origin ever disappear
   ];
 
@@ -91,6 +95,27 @@
         echo "backup: forgejo.db backup failed" >&2
         RC=1
       fi
+    fi
+
+    # gitea-mirror — same SQLite rule; the repos themselves are on GitHub, so
+    # this is the config (and the token in env) that would otherwise be retyped.
+    if [ -f /var/lib/gitea-mirror/gitea-mirror.db ]; then
+      if ! sqlite3 /var/lib/gitea-mirror/gitea-mirror.db \
+        ".backup '$NEW/dump/gitea-mirror.db'"; then
+        echo "backup: gitea-mirror.db backup failed" >&2
+        RC=1
+      fi
+    fi
+
+    # Invidious — subscriptions and history live in the postgres container.
+    if docker inspect -f '{{.State.Running}}' invidious-postgres 2> /dev/null | grep -q true; then
+      if ! docker exec invidious-postgres pg_dump -U kemal invidious \
+        > "$NEW/dump/invidious.sql"; then
+        echo "backup: invidious dump failed" >&2
+        RC=1
+      fi
+    else
+      echo "  skip (container down): invidious dump"
     fi
 
     PREV=$(readlink -f "$DEST/latest" 2> /dev/null || true)

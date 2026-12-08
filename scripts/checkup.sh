@@ -105,16 +105,36 @@ if [ -n "$BKPART" ] && [ -b "$BKPART" ]; then
     if echo "$H" | grep -qi PASSED; then
         ok "backup disk $BKDISK ($IDENT): SMART PASSED"
     else bad "backup disk $BKDISK ($IDENT): SMART verdict:${H:- unreadable}"; fi
-    # attr 5 / 1 / 160 raw — trend is the story. Baseline 2026-10-16 (ADATA
-    # SP550, serial 2G3020002085): 5=45, 1=0, 160=0
+    # attr 5 / 1 / 160 raw — trend is the story, and the marker is per DRIVE:
+    # attr 5 counts reallocations the platters already had when we got them,
+    # and attr 1 is vendor-encoded (on WD it starts at a lifetime count, not
+    # zero). Keying by serial means a swapped disk never inherits the old
+    # disk's numbers; the WD went in 2026-12-08 and read 1=15, 5=0, 160=0.
     read -r A1 A5 A160 <<< "$("$SUDO" -n smartctl -A "$BKDISK" 2> /dev/null |
         awk '/^ *1 /{r1=$NF} /^ *5 /{r5=$NF} /^ *160 /{r160=$NF} END{print r1+0, r5+0, r160+0}')"
-    if [ "${A1:-0}" -gt 0 ] || [ "${A160:-0}" -gt 0 ]; then
-        bad "backup disk read errors creeping: attr1=$A1 attr160=$A160 (baseline 0/0)"
-    else ok "backup disk read errors 0"; fi
-    if [ "${A5:-0}" -gt 45 ]; then
-        note "backup disk attr5 moved: $A5 (baseline 45 on 2026-10-16) — watch it, replace on fast growth"
-    else ok "backup disk attr5=$A5 (baseline 45, ADATA)"; fi
+    SERIAL=$(lsblk -ndo SERIAL "$BKDISK" 2> /dev/null | xargs)
+    MODEL=$(lsblk -ndo MODEL "$BKDISK" 2> /dev/null | xargs)
+    case "${SERIAL:-$MODEL}" in
+        2G3020002085 | ADATA*SP550*)
+            B1=0 B5=45 B160=0 BNOTE="ADATA SP550, 2026-10-16"
+            ;;
+        WD-WXHY07421148 | *WD800BEVS*)
+            B1=15 B5=0 B160=0 BNOTE="WD800BEVS, 2026-12-08"
+            ;;
+        *)
+            B1="" BNOTE=""
+            ;;
+    esac
+    if [ -z "$B1" ]; then
+        note "backup disk ${SERIAL:-$MODEL} has no SMART baseline yet (attr1=$A1 attr5=$A5 attr160=$A160) — add its serial to checkup after the first run"
+    else
+        if [ "$A1" -gt "$B1" ] || [ "$A160" -gt "$B160" ]; then
+            bad "backup disk read errors creeping: attr1=$A1 attr160=$A160 (baseline $B1/$B160, $BNOTE)"
+        else ok "backup disk read errors flat: attr1=$A1 attr160=$A160"; fi
+        if [ "$A5" -gt "$B5" ]; then
+            note "backup disk attr5 moved: $A5 (baseline $B5, $BNOTE) — watch it, replace on fast growth"
+        else ok "backup disk attr5=$A5 (baseline $B5, $BNOTE)"; fi
+    fi
 elif grep -q '/srv/backup' /etc/fstab 2> /dev/null; then
     # Configured but not mounted = a REAL failure (the failure mode this check
     # was born for). Only reach here if fstab still wants the disk.

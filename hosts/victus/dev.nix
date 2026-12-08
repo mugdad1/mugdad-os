@@ -8,28 +8,29 @@
   # be listed here (Studio's "install missing component" cannot write to it).
   # Same shape as the Noor-era setup (ab5037d/cb063d6), minus the old
   # Android 34.
-  androidSdk = (pkgs.androidenv.composeAndroidPackages {
-    platformVersions = ["35" "36"];
-    buildToolsVersions = ["36.1.0"];
-    includeNDK = false;
-    includeEmulator = false;
-    includeSystemImages = false;
-    # nixpkgs only writes android-sdk-license by default, and the SDK is
-    # read-only, so `sdkmanager --licenses` cannot add the rest — it reports
-    # "7 of 8 SDK package licenses not accepted" and `flutter doctor` shows a
-    # warning. Every license the repo knows about is written up front instead.
-    extraLicenses = [
-      "android-googletv-license"
-      "android-googlexr-license"
-      "android-sdk-arm-dbt-license"
-      "android-sdk-preview-license"
-      "google-gdk-license"
-      "intel-android-extra-license"
-      "intel-android-sysimage-license"
-      "microxr-sysimage-license"
-      "mips-android-sysimage-license"
-    ];
-  }).androidsdk;
+  androidSdk =
+    (pkgs.androidenv.composeAndroidPackages {
+      platformVersions = ["35" "36"];
+      buildToolsVersions = ["36.1.0"];
+      includeNDK = false;
+      includeEmulator = false;
+      includeSystemImages = false;
+      # nixpkgs only writes android-sdk-license by default, and the SDK is
+      # read-only, so `sdkmanager --licenses` cannot add the rest — it reports
+      # "7 of 8 SDK package licenses not accepted" and `flutter doctor` shows a
+      # warning. Every license the repo knows about is written up front instead.
+      extraLicenses = [
+        "android-googletv-license"
+        "android-googlexr-license"
+        "android-sdk-arm-dbt-license"
+        "android-sdk-preview-license"
+        "google-gdk-license"
+        "intel-android-extra-license"
+        "intel-android-sysimage-license"
+        "microxr-sysimage-license"
+        "mips-android-sysimage-license"
+      ];
+    }).androidsdk;
 in {
   # Victus-only dev stack. The shared home modules already carry nodejs, deno,
   # typescript and the LSPs; this adds the pieces that need the bigger machine.

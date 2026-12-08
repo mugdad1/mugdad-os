@@ -17,8 +17,8 @@ set -euo pipefail
 CONF="${MC_RCON_CONF:-$HOME/.config/minecraft/rcon.env}"
 
 if [[ ! -r "$CONF" ]]; then
-  echo "mc: missing $CONF (need MC_RCON_PASSWORD; see the header of this script)" >&2
-  exit 1
+    echo "mc: missing $CONF (need MC_RCON_PASSWORD; see the header of this script)" >&2
+    exit 1
 fi
 
 # shellcheck disable=SC1090
@@ -28,14 +28,14 @@ host="${MC_RCON_HOST:-100.92.54.61}"
 port="${MC_RCON_PORT:-25575}"
 
 if [[ -z "${MC_RCON_PASSWORD:-}" ]]; then
-  echo "mc: MC_RCON_PASSWORD is empty in $CONF" >&2
-  exit 1
+    echo "mc: MC_RCON_PASSWORD is empty in $CONF" >&2
+    exit 1
 fi
 
 if [[ $# -eq 0 ]]; then
-  echo "usage: mc <command...>" >&2
-  echo "  e.g. mc list | mc \"say hi\" | mc \"whitelist add <name>\"" >&2
-  exit 2
+    echo "usage: mc <command...>" >&2
+    echo "  e.g. mc list | mc \"say hi\" | mc \"whitelist add <name>\"" >&2
+    exit 2
 fi
 
 exec mcrcon -H "$host" -P "$port" -p "$MC_RCON_PASSWORD" "$@"

@@ -211,14 +211,23 @@ for R in "$HOME/projects/wiki" "$HOME/mugdad-os"; do
     # Compare against the real remote: without a fetch, a host that has not
     # pulled lately reports "ahead N" for commits that were pushed days ago
     # (grandpa did exactly that: "ahead 6", all already on origin).
-    GIT_TERMINAL_PROMPT=0 timeout 15 git -C "$R" fetch --quiet --prune 2> /dev/null ||
-        note "$(basename "$R"): fetch failed; ahead/behind may be stale"
+    FETCHED=1
+    GIT_TERMINAL_PROMPT=0 timeout 15 git -C "$R" fetch --quiet --prune 2> /dev/null || {
+        FETCHED=0
+        note "$(basename "$R"): fetch failed — remote unreachable, not judging ahead/behind"
+    }
     S=$(git -C "$R" status -sb 2> /dev/null | head -1)
-    case "$S" in
-        *"ahead "*) bad "$(basename "$R"): local commits not pushed — $S" ;;
-        *"behind "*) bad "$(basename "$R"): behind remote — git pull first — $S" ;;
-        *) ok "$(basename "$R"): $S" ;;
-    esac
+    if [ "$FETCHED" = 0 ]; then
+        # No credentials on the servers, by design: the commits go over a
+        # bundle. A host that cannot fetch is not a broken host.
+        note "$(basename "$R"): $S — local only, remote unreachable"
+    else
+        case "$S" in
+            *"ahead "*) bad "$(basename "$R"): local commits not pushed — $S" ;;
+            *"behind "*) bad "$(basename "$R"): behind remote — git pull first — $S" ;;
+            *) ok "$(basename "$R"): $S" ;;
+        esac
+    fi
     D=$(git -C "$R" status --porcelain 2> /dev/null | head -1)
     [ -n "$D" ] && note "$(basename "$R"): uncommitted changes present"
 done

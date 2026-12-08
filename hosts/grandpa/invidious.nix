@@ -177,11 +177,16 @@ in {
   };
 
   systemd.timers.invidious-restart = {
-    description = "Hourly Invidious + companion restart";
+    description = "Daily Invidious + companion restart";
     wantedBy = ["timers.target"];
     timerConfig = {
-      OnCalendar = "hourly";
-      AccuracySec = "5min";
+      # Upstream asks for at least a daily restart to refresh YouTube sessions.
+      # Hourly was too eager: each restart discards a valid PO token, and while
+      # companion 2026.11.27 re-validates it YouTube answers 403 for a while
+      # (invidious-companion#413), so every restart is a fresh chance to take
+      # the instance down. Daily keeps the requirement without the churn.
+      OnCalendar = "*-*-* 04:40:00";
+      RandomizedDelaySec = "10min";
       # A missed restart is skipped, never caught up in a burst.
       Persistent = false;
       Unit = "invidious-restart.service";

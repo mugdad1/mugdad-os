@@ -28,5 +28,7 @@ _: {
     stateDir = "/var/lib/forgejo";
   };
 
-  networking.firewall.allowedTCPPorts = [3000];
+  # Reachable over the tailnet only, like the header says. Opening this on
+  # every interface put an open-registration git server on the LAN.
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [3000];
 }

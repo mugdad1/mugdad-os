@@ -109,11 +109,11 @@ if [ ! -f /etc/nixos/hardware-configuration.nix ]; then
     echo -e "${ERROR}/etc/nixos/hardware-configuration.nix not found! Aborting."
     exit 1
 fi
-# asus mounts by label on purpose (the SSD and the HDD can be swapped or the
-# HDD moved to a USB enclosure), so never replace that file with the
-# UUID-based output of the installer.
+# asus's file is hand-maintained (root by UUID, plus a label-based /srv/storage
+# mount added in hosts/asus/default.nix for a disk that may move to a USB
+# enclosure), so never replace it with the installer's output.
 if [ "$HOST" = "asus" ]; then
-    echo -e "${INFO}Keeping hosts/asus/hardware-configuration.nix (label-based mounts)"
+    echo -e "${INFO}Keeping hosts/asus/hardware-configuration.nix (hand-maintained mounts)"
 else
     cp /etc/nixos/hardware-configuration.nix "hosts/${HOST}/hardware-configuration.nix"
 fi

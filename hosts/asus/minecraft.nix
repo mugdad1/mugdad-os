@@ -93,7 +93,11 @@
     exec ${pkgs.jdk25}/bin/java -jar ${installer} --installServer .
   '';
 in {
-  networking.firewall.allowedTCPPorts = [25565 25575];
+  # The game port is open on the LAN (household players) and tailnet. RCON is
+  # admin-only, so it stays tailnet: an open RCON port on the LAN is a
+  # password-guessing target with no rate limit.
+  networking.firewall.allowedTCPPorts = [25565];
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [25575];
 
   users.users.minecraft = {
     isSystemUser = true;

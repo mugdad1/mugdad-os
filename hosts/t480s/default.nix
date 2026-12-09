@@ -11,7 +11,12 @@
     ../../modules/waydroid.nix
     ../../modules/core
     ../../modules/desktop
+    ../../modules/hardware/aic8800dc.nix
   ];
+
+  # AIC8800DC USB Wi-Fi dongle (Tenda W311MI v6.0): used to test the same
+  # stick oldpc will install with, and as a fallback adapter.
+  hardware.aic8800dc.enable = true;
 
   hardware.graphics = {
     extraPackages = with pkgs; [

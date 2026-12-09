@@ -1,0 +1,122 @@
+# oldpc — an old Core 2 Duo with 2 GB RAM, an Intel iGPU and Legacy BIOS.
+# Deliberately lean: Cinnamon only (no Hyprland, Flatpak or Linux Mint app
+# suite) and a minimal home-manager tree (git only), because there is no room
+# for the full desktop stack.
+{
+  lib,
+  pkgs,
+  variables,
+  ...
+}: {
+  imports = [
+    ./hardware-configuration.nix
+    ../../modules/core
+    ../../modules/desktop/printing.nix
+  ];
+
+  # modules/core/boot.nix enables systemd-boot, which needs UEFI. This box is
+  # Legacy BIOS, so use GRUB on the MBR instead. Point `device` at the real
+  # disk when installing.
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
+  boot.loader.grub = {
+    enable = true;
+    device = "/dev/sda";
+    useOSProber = false;
+    configurationLimit = 10;
+  };
+
+  # Stable LTS kernel rather than the fleet's _latest: safest on 2008-era hw.
+  boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
+
+  # Old Intel iGPU (Core 2 era): the in-kernel modesetting driver plus mesa.
+  # No proprietary driver, and no intel-media-driver (that needs Gen8+).
+  services.xserver = {
+    enable = true;
+    videoDrivers = ["modesetting"];
+    displayManager.lightdm.enable = true;
+    desktopManager.cinnamon.enable = true;
+    xkb = {
+      layout = variables.keyboardLayout or "us";
+      options = variables.keyboardOptions or "";
+    };
+  };
+
+  # Skip the full Linux Mint app suite (pix, xviewer, celluloid, warpinator, …);
+  # only what "basics" means for this machine is installed below.
+  services.cinnamon.apps.enable = false;
+
+  # No Bluetooth on this box: disable the stack and keep blueman out of the
+  # menu.
+  hardware.bluetooth.enable = lib.mkForce false;
+  environment.cinnamon.excludePackages = [pkgs.blueman];
+
+  services.gvfs.enable = true;
+  services.udisks2.enable = true;
+  services.upower.enable = true;
+
+  # Wi-Fi is a USB 802.11n dongle. wpa_supplicant is the forgiving backend for
+  # old/odd Realtek/MediaTek drivers, so use it here instead of the fleet's
+  # iwd, and pull every firmware blob so the adapter's firmware is present.
+  networking.networkmanager.wifi.backend = lib.mkForce "wpa_supplicant";
+  networking.wireless.iwd.enable = lib.mkForce false;
+  hardware.enableAllFirmware = true;
+
+  # 2 GB RAM: compressed swap in RAM is the swap. 100% keeps the whole working
+  # set compressible without relying on the old, slow disk.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 100;
+  };
+
+  systemd.oomd.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    chromium # the only browser, per request
+    gnome-terminal
+    xed # simple text editor
+    evince # PDF viewer (documents / print preview)
+    file-roller
+    gnome-calculator
+    htop
+
+    # ArtCraft office suite: only the word processor and presentations app,
+    # installed natively from nixpkgs instead of flatpak (a flatpak runtime is
+    # several hundred MB resident on a 2 GB box). The other hosts still use the
+    # flatpak launcher for the rest of the suite.
+    wordcraft # DOCX/ODT/RTF word processor
+    deckcraft # PPTX presentations
+
+    # Same HP setup as the other hosts (P1102 host-based plugin). printing.nix
+    # already registers hplipWithPlugin as a CUPS driver; adding it to the
+    # system profile puts hp-setup/hp-info/hp-plugin on PATH too.
+    hplipWithPlugin
+  ];
+
+  # Chromium is the web handler; this host does not import the home xdg stack.
+  # Documents open in the native ArtCraft apps instead of a flatpak office suite.
+  xdg.mime.defaultApplications = {
+    "text/html" = ["chromium.desktop"];
+    "application/xhtml+xml" = ["chromium.desktop"];
+    "x-scheme-handler/http" = ["chromium.desktop"];
+    "x-scheme-handler/https" = ["chromium.desktop"];
+    "x-scheme-handler/about" = ["chromium.desktop"];
+    "x-scheme-handler/unknown" = ["chromium.desktop"];
+
+    "application/msword" = ["ai.storyteller.wordcraft.desktop"];
+    "application/rtf" = ["ai.storyteller.wordcraft.desktop"];
+    "text/rtf" = ["ai.storyteller.wordcraft.desktop"];
+    "application/vnd.oasis.opendocument.text" = ["ai.storyteller.wordcraft.desktop"];
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
+      "ai.storyteller.wordcraft.desktop"
+    ];
+
+    "application/vnd.oasis.opendocument.presentation" = ["ai.storyteller.deckcraft.desktop"];
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
+      "ai.storyteller.deckcraft.desktop"
+    ];
+  };
+
+  environment.sessionVariables.BROWSER = "chromium";
+}

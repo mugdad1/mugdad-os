@@ -8,6 +8,7 @@
 # ~5 GiB free RAM make it the better host for the long-running services.
 {
   username,
+  lib,
   pkgs,
   ...
 }: {
@@ -30,6 +31,26 @@
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
+
+  # This box's firmware is booting in LEGACY/CSM mode: the 2026-12-09 installer
+  # ISO came up with no /sys/firmware/efi and `efibootmgr` reporting "EFI
+  # variables are not supported on this system". systemd-boot is UEFI-only, so a
+  # disk written that way is invisible to the firmware and the box does not boot.
+  #
+  # Use GRUB and cover BOTH modes: the flake installs the UEFI removable image on
+  # the ESP (`efiInstallAsRemovable`, so no NVRAM entry and no efivars are needed
+  # at install time), and the host bootstrap additionally installs the i386-pc
+  # core into the MBR. Whichever mode the firmware selects, there is a loader.
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.loader.grub = {
+    enable = true;
+    efiSupport = true;
+    efiInstallAsRemovable = true;
+    # Not used for the EFI install; present to satisfy the module's assertion.
+    # The BIOS core is installed separately into the MBR.
+    devices = ["/dev/disk/by-id/ata-WDC_WD2500BEVS-00UST0_WD-WXE507D32331"];
+  };
+  boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
 
   # Headless: the only way in is SSH. These keys belong to t480s and victus;
   # the installed system has no password for ${username} yet, so key login is

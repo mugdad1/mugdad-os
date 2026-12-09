@@ -10,9 +10,7 @@
   laptop = host == "victus" || host == "t480s";
   # asus is headless, but Wi-Fi is its only uplink, so it needs the same
   # NetworkManager + iwd stack as the laptops — just without the applet.
-  # oldpc is a legacy desktop (2 GB Core 2 Duo): it needs NetworkManager for
-  # wired and/or Wi-Fi, but gets no applet and no laptop-only tweaks.
-  wifiHost = laptop || host == "asus" || host == "oldpc";
+  wifiHost = laptop || host == "asus";
 in {
   networking = {
     hostName = host;

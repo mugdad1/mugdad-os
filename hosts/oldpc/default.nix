@@ -1,4 +1,4 @@
-# oldpc — an old Core 2 Duo with 2 GB RAM, an Intel iGPU and Legacy BIOS.
+# oldpc — Core 2 Duo E7500 (Wolfdale), 1x2 GB DDR2-1066, Intel iGPU, Legacy BIOS.
 # Deliberately lean: Cinnamon only (no Hyprland, Flatpak or Linux Mint app
 # suite) and a minimal home-manager tree (git only), because there is no room
 # for the full desktop stack.

@@ -122,7 +122,6 @@
       victus = mkHost "victus";
       grandpa = mkHost "grandpa";
       asus = mkHost "asus";
-      oldpc = mkHost "oldpc";
     };
   };
 }

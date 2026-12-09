@@ -87,17 +87,6 @@
         .system
         .build
         .isoImage;
-
-      # Text installer for oldpc (2 GB RAM), with the AIC8800DC Wi-Fi driver.
-      oldpc-iso =
-        (nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [./iso/oldpc.nix];
-        })
-        .config
-        .system
-        .build
-        .isoImage;
     };
 
     # `nix flake check` fails on lint/format drift. The source is copied

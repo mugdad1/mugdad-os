@@ -12,7 +12,6 @@
     ./hardware-configuration.nix
     ../../modules/core
     ../../modules/desktop/printing.nix
-    ../../modules/hardware/aic8800dc.nix
   ];
 
   # modules/core/boot.nix enables systemd-boot, which needs UEFI. This box is
@@ -56,17 +55,12 @@
   services.udisks2.enable = true;
   services.upower.enable = true;
 
-  # Wi-Fi is a USB 802.11n dongle (AIC8800DC, see hardware.aic8800dc below).
-  # wpa_supplicant is the forgiving backend for old/odd Realtek/MediaTek
-  # drivers, so use it here instead of the fleet's iwd, and pull every firmware
-  # blob so the adapter's firmware is present.
+  # Wi-Fi is a USB 802.11n dongle. wpa_supplicant is the forgiving backend for
+  # old/odd Realtek/MediaTek drivers, so use it here instead of the fleet's
+  # iwd, and pull every firmware blob so the adapter's firmware is present.
   networking.networkmanager.wifi.backend = lib.mkForce "wpa_supplicant";
   networking.wireless.iwd.enable = lib.mkForce false;
   hardware.enableAllFirmware = true;
-
-  # The Tenda/AIC8800DC stick ships as a mass-storage driver CD; this builds
-  # the out-of-tree module and flips it into Wi-Fi mode with udev.
-  hardware.aic8800dc.enable = true;
 
   # 2 GB RAM: compressed swap in RAM is the swap. 100% keeps the whole working
   # set compressible without relying on the old, slow disk.

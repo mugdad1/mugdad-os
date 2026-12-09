@@ -27,7 +27,6 @@
     ./invidious.nix
     ./study.nix
     ./web-project.nix
-    ./backup.nix
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";

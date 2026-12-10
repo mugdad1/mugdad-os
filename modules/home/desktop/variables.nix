@@ -16,12 +16,14 @@
     XKB_DEFAULT_LAYOUT = variables.keyboardLayout;
     XKB_DEFAULT_OPTIONS = variables.keyboardOptions;
 
-    NIXOS_OZONE_WL = 1;
-    ELECTRON_OZONE_PLATFORM_HINT = "wayland";
-    GDK_BACKEND = "wayland";
+    # Wayland-only toolkit hints are NOT set here: sessionVariables end up in
+    # environment.d, which the systemd user manager imports for every session,
+    # so they would leak into an X11 login and leave GTK/Qt/Electron apps
+    # looking for a Wayland socket that does not exist. The Wayland session
+    # wrapper (modules/desktop/sessions.nix) exports them for the sessions that
+    # actually need them.
     DIRENV_LOG_FORMAT = "";
     QT_WAYLAND_DISABLE_WINDOWDECORATION = 1;
-    QT_QPA_PLATFORM = "wayland";
 
     NH_FLAKE = "${config.home.homeDirectory}/mugdad-os";
 

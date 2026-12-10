@@ -104,6 +104,16 @@
     export XDG_SESSION_DESKTOP=cinnamon
     export XDG_CURRENT_DESKTOP=X-Cinnamon
 
+    # Flatpak treats the host as a Wayland session whenever
+    # $XDG_RUNTIME_DIR/wayland-N exists, even with no compositor behind it. The
+    # Craft apps ship fallback-x11 in their metadata, so that false positive
+    # hides DISPLAY and they die with "neither WAYLAND_DISPLAY nor
+    # WAYLAND_SOCKET nor DISPLAY is set". Sockets left behind by a crashed
+    # compositor survive in the runtime dir, so clear them: an X11 login has no
+    # Wayland server of its own.
+    runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    rm -f "$runtime_dir"/wayland-[0-9]* "$runtime_dir"/wayland-[0-9]*.lock
+
     # NVIDIA 620's nvidia_drv.so dlopens libnvidia-allocator.so.1 by bare
     # soname and nixpkgs does not give it a RUNPATH. Without the library the
     # driver returns NULL and Xorg segfaults in the modesetting resize when a

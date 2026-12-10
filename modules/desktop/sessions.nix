@@ -103,6 +103,14 @@
     export XDG_SESSION_TYPE=x11
     export XDG_SESSION_DESKTOP=cinnamon
     export XDG_CURRENT_DESKTOP=X-Cinnamon
+
+    # NVIDIA 620's nvidia_drv.so dlopens libnvidia-allocator.so.1 by bare
+    # soname and nixpkgs does not give it a RUNPATH. Without the library the
+    # driver returns NULL and Xorg segfaults in the modesetting resize when a
+    # display on the dGPU (HDMI) is plugged in. Give Xorg the nvidia lib dir.
+    ${lib.optionalString (builtins.elem "nvidia" config.services.xserver.videoDrivers) ''
+      export LD_LIBRARY_PATH=${config.hardware.nvidia.package}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+    ''}
     exec ${pkgs.xinit}/bin/startx "$@"
   '';
 in {

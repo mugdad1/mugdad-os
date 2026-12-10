@@ -25,9 +25,11 @@ mcli v${VERSION} - NixOS system management
 Usage: mcli <command> [options]
 
 Commands:
-  rebuild [host] [here]  Rebuild NixOS configuration. No host = this machine;
-                  with a host it is built on that host by default (add
-                  "here" to build on this one instead) and switched there
+  rebuild [host] [builder]
+                  Rebuild NixOS. No host = this machine. With a host, the config
+                  is built here (builder = this machine), on the target
+                  (builder = "target"), or on any host (e.g. "victus"), then
+                  switched on the target over the tailnet
   update [host]   Update flake inputs, rebuild, and update Flatpak apps
   diag           System diagnostics
   cleanup        Clean old generations
@@ -37,9 +39,10 @@ Commands:
 Hosts: $(host_names)
 
 Examples:
-  mcli rebuild
-  mcli rebuild grandpa
-  mcli rebuild grandpa here
+  mcli rebuild                 # this machine, built here
+  mcli rebuild grandpa         # build here, switch grandpa
+  mcli rebuild grandpa target  # build on grandpa
+  mcli rebuild asus victus     # build on victus, switch asus
   mcli update
   mcli diag
   mcli cleanup
@@ -70,7 +73,7 @@ tailnet_suffix() {
 
 cmd_rebuild() {
     local host="${1:-${HOSTNAME}}"
-    local where="${2:-target}"
+    local where="${2:-here}"
     where="${where#--}"
     if [ "${host}" = "${HOSTNAME}" ]; then
         info "Rebuilding NixOS for ${host}..."
@@ -90,12 +93,24 @@ cmd_rebuild() {
             }
         local target="${host}.${suffix}"
         local build_flags=()
-        if [ "${where}" = "target" ]; then
-            info "Building ${host} on ${target} and switching it there..."
-            build_flags=(--build-host "${target}")
-        else
-            info "Building ${host} here and copying the result to ${target}..."
-        fi
+        case "${where}" in
+            here)
+                info "Building ${host} here and copying the result to ${target}..."
+                ;;
+            target)
+                info "Building ${host} on ${target} and switching it there..."
+                build_flags=(--build-host "${target}")
+                ;;
+            *)
+                [ -d "${FLAKE_DIR}/hosts/${where}" ] ||
+                    {
+                        err "Unknown builder: ${where} (use here, target, or one of: $(host_names))"
+                        exit 1
+                    }
+                info "Building ${host} on ${where} and switching ${target}..."
+                build_flags=(--build-host "${where}.${suffix}")
+                ;;
+        esac
         nh os switch "${FLAKE_DIR}" \
             --hostname "${host}" \
             --target-host "${target}" \

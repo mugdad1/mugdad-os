@@ -5,7 +5,7 @@ set -euo pipefail
 
 FLAKE_DIR="$HOME/mugdad-os"
 HOSTNAME=$(hostname)
-VERSION="1.0.0"
+VERSION="1.1.0"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -25,15 +25,19 @@ mcli v${VERSION} - NixOS system management
 Usage: mcli <command> [options]
 
 Commands:
-  rebuild        Rebuild NixOS configuration
-  update         Update flake inputs, rebuild, and update Flatpak apps
+  rebuild [host]  Rebuild NixOS configuration (no host = this machine; with a
+                  host it is built here and deployed over the tailnet)
+  update [host]   Update flake inputs, rebuild, and update Flatpak apps
   diag           System diagnostics
   cleanup        Clean old generations
   trim           SSD TRIM
   help           Show this help
 
+Hosts: $(host_names)
+
 Examples:
   mcli rebuild
+  mcli rebuild grandpa
   mcli update
   mcli diag
   mcli cleanup
@@ -41,13 +45,57 @@ Examples:
 EOF
 }
 
+# Host directories in the flake, minus the shared "common" tree, in a form
+# that is safe to print and to validate a name against.
+host_names() {
+    local dir name names=()
+    for dir in "${FLAKE_DIR}"/hosts/*/; do
+        name=$(basename "${dir}")
+        [ "${name}" = "common" ] && continue
+        names+=("${name}")
+    done
+    echo "${names[*]}"
+}
+
+# Remote hosts are reached over the tailnet, never by LAN address: the
+# target is "<host>.<MagicDNSSuffix>", with the suffix read from tailscale
+# so the domain is not hardcoded anywhere.
+tailnet_suffix() {
+    tailscale status --json 2> /dev/null |
+        sed -n 's/.*"MagicDNSSuffix"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' |
+        sed -n 1p
+}
+
 cmd_rebuild() {
-    info "Rebuilding NixOS for ${HOSTNAME}..."
-    nh os switch "${FLAKE_DIR}"
+    local host="${1:-${HOSTNAME}}"
+    if [ "${host}" = "${HOSTNAME}" ]; then
+        info "Rebuilding NixOS for ${host}..."
+        nh os switch "${FLAKE_DIR}"
+    else
+        [ -d "${FLAKE_DIR}/hosts/${host}" ] ||
+            {
+                err "Unknown host: ${host} (expected one of: $(host_names))"
+                exit 1
+            }
+        local suffix
+        suffix=$(tailnet_suffix)
+        [ -n "${suffix}" ] ||
+            {
+                err "No tailnet DNS suffix — is tailscale up?"
+                exit 1
+            }
+        local target="${host}.${suffix}"
+        info "Deploying ${host} over the tailnet to ${target}..."
+        nh os switch "${FLAKE_DIR}" \
+            --hostname "${host}" \
+            --target-host "${target}" \
+            --elevation-strategy passwordless
+    fi
     ok "Rebuild complete"
 }
 
 cmd_update() {
+    local host="${1:-${HOSTNAME}}"
     info "Updating flake inputs..."
     pushd "${FLAKE_DIR}" > /dev/null
     # nixos-hardware and rust-overlay are gone from the flake entirely.
@@ -56,9 +104,14 @@ cmd_update() {
         zen-browser
     popd > /dev/null
     info "Rebuilding with updated inputs..."
-    cmd_rebuild
+    cmd_rebuild "${host}"
 
-    # Flatpak apps live outside Nix, so they need their own update pass.
+    # Flatpak apps live outside Nix, so they need their own update pass —
+    # and only on the machine running this, never on a remote target.
+    if [ "${host}" != "${HOSTNAME}" ]; then
+        ok "Flake update complete (skipped Flatpak: remote host)"
+        return
+    fi
     if command -v flatpak > /dev/null 2>&1; then
         info "Updating Flatpak apps..."
         # sudo drops the session bus, which makes flatpak die with
@@ -109,8 +162,8 @@ cmd_trim() {
 }
 
 case "${1:-help}" in
-    rebuild) cmd_rebuild ;;
-    update) cmd_update ;;
+    rebuild) cmd_rebuild "${2:-}" ;;
+    update) cmd_update "${2:-}" ;;
     diag) cmd_diag ;;
     cleanup) cmd_cleanup "${2:-1}" ;;
     trim) cmd_trim ;;

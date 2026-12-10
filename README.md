@@ -77,6 +77,7 @@ than trusting the build result.
 
 ```bash
 mcli rebuild                 # nh os switch ~/mugdad-os; host from hostname
+mcli rebuild grandpa         # build here, deploy over the tailnet
 mcli update                  # flake update + rebuild
 
 sudo nixos-rebuild switch --flake ~/mugdad-os#victus

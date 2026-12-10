@@ -25,8 +25,9 @@ mcli v${VERSION} - NixOS system management
 Usage: mcli <command> [options]
 
 Commands:
-  rebuild [host]  Rebuild NixOS configuration (no host = this machine; with a
-                  host it is built here and deployed over the tailnet)
+  rebuild [host] [here]  Rebuild NixOS configuration. No host = this machine;
+                  with a host it is built on that host by default (add
+                  "here" to build on this one instead) and switched there
   update [host]   Update flake inputs, rebuild, and update Flatpak apps
   diag           System diagnostics
   cleanup        Clean old generations
@@ -38,6 +39,7 @@ Hosts: $(host_names)
 Examples:
   mcli rebuild
   mcli rebuild grandpa
+  mcli rebuild grandpa here
   mcli update
   mcli diag
   mcli cleanup
@@ -68,6 +70,8 @@ tailnet_suffix() {
 
 cmd_rebuild() {
     local host="${1:-${HOSTNAME}}"
+    local where="${2:-target}"
+    where="${where#--}"
     if [ "${host}" = "${HOSTNAME}" ]; then
         info "Rebuilding NixOS for ${host}..."
         nh os switch "${FLAKE_DIR}"
@@ -85,10 +89,17 @@ cmd_rebuild() {
                 exit 1
             }
         local target="${host}.${suffix}"
-        info "Deploying ${host} over the tailnet to ${target}..."
+        local build_flags=()
+        if [ "${where}" = "target" ]; then
+            info "Building ${host} on ${target} and switching it there..."
+            build_flags=(--build-host "${target}")
+        else
+            info "Building ${host} here and copying the result to ${target}..."
+        fi
         nh os switch "${FLAKE_DIR}" \
             --hostname "${host}" \
             --target-host "${target}" \
+            "${build_flags[@]}" \
             --elevation-strategy passwordless
     fi
     ok "Rebuild complete"
@@ -162,7 +173,7 @@ cmd_trim() {
 }
 
 case "${1:-help}" in
-    rebuild) cmd_rebuild "${2:-}" ;;
+    rebuild) cmd_rebuild "${2:-}" "${3:-}" ;;
     update) cmd_update "${2:-}" ;;
     diag) cmd_diag ;;
     cleanup) cmd_cleanup "${2:-1}" ;;

@@ -8,6 +8,12 @@
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
       AllowUsers = [username];
+      # OpenSSH 10's own penalty engine, independent of fail2ban: each failed
+      # attempt delays the next one (authfail:5s, min:15s, max:600s). A phone
+      # retrying after a stale password then waits minutes and reports "auth
+      # timed out" instead of "permission denied". Tailnet peers are exempt,
+      # exactly like the fail2ban ignoreIP below; the LAN is still braked.
+      PerSourcePenaltyExemptList = "100.0.0.0/8";
     };
   };
 

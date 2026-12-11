@@ -112,7 +112,7 @@
   environment.systemPackages = with pkgs; [
     chromium # the only browser, per request
     gnome-terminal
-    xed # simple text editor
+    xed-editor # simple text editor (Linux Mint Xed, not Intel XED)
     evince # PDF viewer (documents / print preview)
     file-roller
     gnome-calculator

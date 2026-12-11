@@ -5,7 +5,6 @@ in {
     (script "hm-find")
     (script "init-wallpaper")
     (script "mc")
-    (script "mcli")
     (script "power-menu")
     (script "random-wallpaper")
     (script "runbg")

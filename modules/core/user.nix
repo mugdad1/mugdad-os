@@ -6,7 +6,15 @@
   host,
   variables,
   ...
-}: {
+}: let
+  # The fish setup (prompt, history, aliases and the CLI tools they call) is
+  # required on every host, servers included — only the GUI part is opt-in.
+  fishSetup = [
+    ../home/terminal/fish.nix
+    ../home/terminal/shell.nix
+    ../home/terminal/cli.nix
+  ];
+in {
   imports = [inputs.home-manager.nixosModules.home-manager];
   home-manager = {
     useUserPackages = true;
@@ -18,7 +26,7 @@
       # importing the whole home tree here would drag in the desktop stack.
       imports =
         (lib.optionals (variables ? browser) [../home])
-        ++ (lib.optionals (!(variables ? browser)) [../home/apps/git.nix]);
+        ++ (lib.optionals (!(variables ? browser)) ([../home/apps/git.nix] ++ fishSetup));
       home.username = username;
       home.homeDirectory = "/home/${username}";
       home.stateVersion = "26.05";

@@ -23,9 +23,8 @@
     git
 
     # Agent tooling: tcpdump for network debug (`dix`, which `nh` needs for
-    # remote diffs, ships with nh itself now — modules/core/nh.nix).
+    # remote diffs, and `mcli` itself, live in modules/core now).
     tcpdump
-    (writeShellScriptBin "mcli" (builtins.readFile ../../scripts/mcli.sh))
 
     # CLI, headless-useful subset
     binutils

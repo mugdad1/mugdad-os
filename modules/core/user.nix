@@ -13,17 +13,12 @@
     useGlobalPkgs = true;
     extraSpecialArgs = {inherit inputs username host variables;};
     users.${username} = {
-      # A host can name the exact home modules it wants (`variables.homeModules`)
-      # when the full tree is too much — oldpc gets the Hyprland/gruvbox/fish
-      # stack without the app suite. Otherwise the full desktop stack needs
-      # variables.browser/terminal/launcher, and headless hosts get the git
-      # config only.
+      # The desktop home stack requires variables.browser/terminal/launcher, so
+      # headless hosts do not declare them. They still get the git config:
+      # importing the whole home tree here would drag in the desktop stack.
       imports =
-        if variables ? homeModules
-        then variables.homeModules
-        else if variables ? browser
-        then [../home]
-        else [../home/apps/git.nix];
+        (lib.optionals (variables ? browser) [../home])
+        ++ (lib.optionals (!(variables ? browser)) [../home/apps/git.nix]);
       home.username = username;
       home.homeDirectory = "/home/${username}";
       home.stateVersion = "26.05";

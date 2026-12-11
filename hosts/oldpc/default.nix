@@ -1,11 +1,8 @@
 # oldpc — Core 2 Duo E7500 (Wolfdale), 4 GB DDR2-1066 (up from 1x2 GB on
 # 2026-12-11), Intel iGPU, Legacy BIOS.
-# Started as a deliberately lean Cinnamon box; on 2026-12-11 he asked for
-# Hyprland "with my config" and the fish setup. That means the gruvbox desktop
-# stack, not the laptops' full app suite: the desktop modules are imported
-# individually below and variables.nix lists the exact home modules, so Zen,
-# the flatpak apps, vscodium and the rest never land here. Cinnamon stays as
-# the X11 session next to Hyprland, the safer choice on this GPU.
+# Deliberately lean: Cinnamon only (no Hyprland, Flatpak or Linux Mint app
+# suite) and a minimal home-manager tree (git only), because there is no room
+# for the full desktop stack.
 {
   lib,
   pkgs,
@@ -15,15 +12,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
-    # Individually rather than ../../modules/desktop, whose directory import
-    # also brings the flatpak app suite, artcraft and localsend.
-    ../../modules/desktop/fonts.nix
-    ../../modules/desktop/hyprland.nix
-    ../../modules/desktop/pipewire.nix
     ../../modules/desktop/printing.nix
-    ../../modules/desktop/services.nix
-    ../../modules/desktop/sessions.nix
-    ../../modules/desktop/wayland.nix
     ../../modules/hardware/aic8800dc.nix
   ];
 
@@ -44,16 +33,20 @@
 
   # Old Intel iGPU (Core 2 era): the in-kernel modesetting driver plus mesa.
   # No proprietary driver, and no intel-media-driver (that needs Gen8+).
-  # greetd from modules/desktop/sessions.nix is the display manager, so no
-  # LightDM here; Cinnamon and Hyprland are both offered as sessions.
   services.xserver = {
     enable = true;
     videoDrivers = ["modesetting"];
+    displayManager.lightdm.enable = true;
+    desktopManager.cinnamon.enable = true;
     xkb = {
       layout = variables.keyboardLayout or "us";
       options = variables.keyboardOptions or "";
     };
   };
+
+  # Skip the full Linux Mint app suite (pix, xviewer, celluloid, warpinator, …);
+  # only what "basics" means for this machine is installed below.
+  services.cinnamon.apps.enable = false;
 
   # No Bluetooth on this box: disable the stack and keep blueman out of the
   # menu.
@@ -88,7 +81,7 @@
   systemd.oomd.enable = true;
 
   environment.systemPackages = with pkgs; [
-    chromium # the only browser on this box
+    chromium # the only browser, per request
     gnome-terminal
     xed # simple text editor
     evince # PDF viewer (documents / print preview)
@@ -96,9 +89,10 @@
     gnome-calculator
     htop
 
-    # ArtCraft office suite, installed natively instead of through flatpak:
-    # a flatpak runtime is several hundred MB resident, which this box cannot
-    # spare even at 4 GB. The other hosts use the flatpak launcher.
+    # ArtCraft office suite: only the word processor and presentations app,
+    # installed natively from nixpkgs instead of flatpak (a flatpak runtime is
+    # several hundred MB resident on a 2 GB box). The other hosts still use the
+    # flatpak launcher for the rest of the suite.
     wordcraft # DOCX/ODT/RTF word processor
     deckcraft # PPTX presentations
 
@@ -108,8 +102,8 @@
     hplipWithPlugin
   ];
 
-  # modules/home/apps/xdg.nix is not imported on this box, so the web handling
-  # stays local: Chromium for HTML, the native ArtCraft pair for documents.
+  # Chromium is the web handler; this host does not import the home xdg stack.
+  # Documents open in the native ArtCraft apps instead of a flatpak office suite.
   xdg.mime.defaultApplications = {
     "text/html" = ["chromium.desktop"];
     "application/xhtml+xml" = ["chromium.desktop"];
@@ -133,7 +127,6 @@
   };
 
   environment.sessionVariables.BROWSER = "chromium";
-
 
   # Admin path from the laptops, same keys grandpa carries: the box sits in a
   # corner without a screen and is driven over SSH most of the time.

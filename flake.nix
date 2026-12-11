@@ -134,6 +134,7 @@
       grandpa = mkHost "grandpa";
       asus = mkHost "asus";
       oldpc = mkHost "oldpc";
+      tower = mkHost "tower";
     };
   };
 }

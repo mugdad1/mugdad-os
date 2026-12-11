@@ -38,6 +38,7 @@ gpu_for() {
         victus) echo "nvidia" ;;
         t480s) echo "intel" ;;
         oldpc) echo "intel" ;;
+        tower) echo "intel" ;;
         asus) echo "none" ;;
         *) echo "none" ;;
     esac
@@ -48,6 +49,8 @@ detect_host() {
         echo "t480s"
     elif grep -qi 'victus' <<< "$DMI_NAME$DMI_FAMILY"; then
         echo "victus"
+    elif grep -qi 'precision\|3420' <<< "$DMI_NAME$DMI_FAMILY"; then
+        echo "tower"
     elif grep -qi 'x509\|asus' <<< "$DMI_NAME$DMI_FAMILY"; then
         echo "asus"
     else
@@ -65,10 +68,11 @@ else
     DETECTED="$(detect_host)"
     HOST=$(whiptail --title "NixOS Installer" --radiolist \
         "Which machine is this?\n\nDMI name='${DMI_NAME}' family='${DMI_FAMILY}'\n\nDMI is a guess, not proof: confirm the host yourself." \
-        18 78 5 \
+        19 78 6 \
         "victus" "HP Victus - laptop, NVIDIA" "$(radio victus "$DETECTED")" \
         "t480s" "ThinkPad T480s - laptop, Intel" "$(radio t480s "$DETECTED")" \
-        "oldpc" "Old desktop - Core 2 Duo, 2 GB, Cinnamon" "$(radio oldpc "$DETECTED")" \
+        "oldpc" "Old desktop - Core 2 Duo, 4 GB, Cinnamon" "$(radio oldpc "$DETECTED")" \
+        "tower" "Precision Tower 3420 - desktop, HD 630, Cinnamon" "$(radio tower "$DETECTED")" \
         "asus" "ASUS X509 - headless server" "$(radio asus "$DETECTED")" \
         "grandpa" "Grandpa - headless server, GT 210" "$(radio grandpa "$DETECTED")" \
         3>&1 1>&2 2>&3) || exit 0

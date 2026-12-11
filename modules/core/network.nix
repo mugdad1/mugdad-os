@@ -11,7 +11,7 @@
   # asus is headless, but Wi-Fi is its only uplink, so it needs the same
   # NetworkManager + iwd stack as the laptops — just without the applet.
   # oldpc is a legacy desktop (Core 2 Duo, 4 GB): it needs NetworkManager for
-  # wired and/or Wi-Fi, but gets no applet and no laptop-only tweaks.
+  # wired and/or Wi-Fi; no laptop-only tweaks.
   wifiHost = laptop || host == "asus" || host == "oldpc";
 in {
   networking = {
@@ -64,6 +64,8 @@ in {
   '';
 
   environment.systemPackages = with pkgs;
-    lib.optionals laptop [networkmanagerapplet]
+    # oldpc's only uplink is the USB Wi-Fi dongle, so it gets the panel applet
+    # too: without it the first join means typing nmcli into a terminal.
+    lib.optionals (laptop || host == "oldpc") [networkmanagerapplet]
     ++ lib.optionals wifiHost [iw];
 }

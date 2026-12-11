@@ -11,6 +11,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
+    ../../modules/desktop/fonts.nix
     ../../modules/desktop/pipewire.nix
     ../../modules/desktop/printing.nix
     ../../modules/desktop/flatpak.nix

@@ -12,6 +12,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
+    ../../modules/desktop/fonts.nix
     ../../modules/desktop/printing.nix
     ../../modules/hardware/aic8800dc.nix
   ];
@@ -52,17 +53,14 @@
   };
 
   # Arabic desktop: menus, dates and numbers come up in Arabic, with English
-  # still generated for anything that assumes it. kacst gives an Arabic sans
-  # for the UI, Amiri a proper Naskh for reading; DejaVu stays the fallback.
+  # Arabic faces for the UI and documents (kacst sans, Amiri Naskh,
+  # Scheherazade) come from the full fleet font set in
+  # modules/desktop/fonts.nix, imported above.
   i18n.defaultLocale = "ar_SA.UTF-8";
   i18n.supportedLocales = [
     "ar_SA.UTF-8/UTF-8"
     "en_US.UTF-8/UTF-8"
     "C.UTF-8/UTF-8"
-  ];
-  fonts.packages = with pkgs; [
-    kacst
-    amiri
   ];
 
   # LightDM starts the session from systemd's empty environment, so it never

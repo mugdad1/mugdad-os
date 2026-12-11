@@ -22,11 +22,9 @@
     gh
     git
 
-    # Agent tooling: tcpdump for network debug, and dix so `nh` can diff a
-    # remote deploy against the running generation (without it nh prints
-    # "Skipping diff: ... dix: Unknown command" and switches anyway).
+    # Agent tooling: tcpdump for network debug (`dix`, which `nh` needs for
+    # remote diffs, ships with nh itself now — modules/core/nh.nix).
     tcpdump
-    dix
     (writeShellScriptBin "mcli" (builtins.readFile ../../scripts/mcli.sh))
 
     # CLI, headless-useful subset

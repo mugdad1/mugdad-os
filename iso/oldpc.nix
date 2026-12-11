@@ -1,7 +1,8 @@
-# Minimal (text) installer ISO for oldpc. The box has only 2 GB RAM, which the
-# graphical ISO refuses to run in, so this is the console installer. It carries
-# the AIC8800DC USB Wi-Fi driver (the Tenda dongle) and the t480s SSH key, so
-# the machine can be installed over Wi-Fi or driven headless from t480s.
+# Minimal (text) installer ISO for oldpc. It was written when the box had
+# 2 GB RAM, which the graphical ISO refuses to run in; the box now has 4 GB
+# (2026-12-11) and can use the stock graphical ISO, so this stays as the
+# console/headless option. It carries the AIC8800DC USB Wi-Fi driver (the
+# Tenda dongle) and the t480s SSH key, so it installs over Wi-Fi or headless.
 {
   modulesPath,
   lib,

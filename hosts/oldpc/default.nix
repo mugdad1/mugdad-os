@@ -1,4 +1,5 @@
-# oldpc — Core 2 Duo E7500 (Wolfdale), 1x2 GB DDR2-1066, Intel iGPU, Legacy BIOS.
+# oldpc — Core 2 Duo E7500 (Wolfdale), 4 GB DDR2-1066 (up from 1x2 GB on
+# 2026-12-11), Intel iGPU, Legacy BIOS.
 # Deliberately lean: Cinnamon only (no Hyprland, Flatpak or Linux Mint app
 # suite) and a minimal home-manager tree (git only), because there is no room
 # for the full desktop stack.
@@ -68,12 +69,13 @@
   # the out-of-tree module and flips it into Wi-Fi mode with udev.
   hardware.aic8800dc.enable = true;
 
-  # 2 GB RAM: compressed swap in RAM is the swap. 100% keeps the whole working
-  # set compressible without relying on the old, slow disk.
+  # 4 GB RAM: compressed swap in RAM is still the swap, since the disk is an
+  # old spindle. 50% (2 GB of zram) is enough headroom now that the box has
+  # twice the memory it was designed for; 100% was the 2 GB workaround.
   zramSwap = {
     enable = true;
     algorithm = "zstd";
-    memoryPercent = 100;
+    memoryPercent = 50;
   };
 
   systemd.oomd.enable = true;

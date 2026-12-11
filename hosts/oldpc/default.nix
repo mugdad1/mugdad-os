@@ -44,6 +44,13 @@
     };
   };
 
+  # Straight into Cinnamon on power-up: this box is a single-user desktop with
+  # no secrets on it, so the greeter is only a step to click through.
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = variables.username;
+  };
+
   # Skip the full Linux Mint app suite (pix, xviewer, celluloid, warpinator, …);
   # only what "basics" means for this machine is installed below.
   services.cinnamon.apps.enable = false;

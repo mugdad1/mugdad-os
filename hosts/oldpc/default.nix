@@ -65,6 +65,14 @@
     amiri
   ];
 
+  # LightDM starts the session from systemd's empty environment, so it never
+  # reads /etc/locale.conf and Cinnamon would come up English while the console
+  # is Arabic. Export the locale in the session script instead.
+  services.xserver.displayManager.sessionCommands = ''
+    export LANG=ar_SA.UTF-8
+    export LANGUAGE=ar_SA:en_US
+  '';
+
   # Skip the full Linux Mint app suite (pix, xviewer, celluloid, warpinator, …);
   # only what "basics" means for this machine is installed below.
   services.cinnamon.apps.enable = false;

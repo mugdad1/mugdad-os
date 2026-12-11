@@ -147,10 +147,12 @@ in {
       # greetd stays the display manager — its module is in the list that
       # keeps xserver from auto-enabling LightDM — and startx is the X server
       # the X11 session wrapper runs.
+      # The option moved out of xserver in 27.05 (the old spelling only warns).
+      desktopManager.cinnamon.enable = true;
+
       xserver = {
         enable = true;
         displayManager.startx.enable = true;
-        desktopManager.cinnamon.enable = true;
 
         # xterm is added unconditionally by the X server module; nothing here
         # launches it (alacritty is the terminal), so keep it out of the menu.

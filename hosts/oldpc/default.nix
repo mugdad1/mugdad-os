@@ -38,12 +38,14 @@
     enable = true;
     videoDrivers = ["modesetting"];
     displayManager.lightdm.enable = true;
-    desktopManager.cinnamon.enable = true;
     xkb = {
       layout = variables.keyboardLayout or "us";
       options = variables.keyboardOptions or "";
     };
   };
+
+  # Moved out of xserver in 27.05.
+  services.desktopManager.cinnamon.enable = true;
 
   # Straight into Cinnamon on power-up: this box is a single-user desktop with
   # no secrets on it, so the greeter is only a step to click through.

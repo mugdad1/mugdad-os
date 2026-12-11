@@ -30,12 +30,14 @@
     enable = true;
     videoDrivers = ["modesetting"];
     displayManager.lightdm.enable = true;
-    desktopManager.cinnamon.enable = true;
     xkb = {
       layout = variables.keyboardLayout or "us";
       options = variables.keyboardOptions or "";
     };
   };
+
+  # Moved out of xserver in 27.05.
+  services.desktopManager.cinnamon.enable = true;
 
   # Only what "basics" means for this machine; the Mint app suite is clutter.
   services.cinnamon.apps.enable = false;

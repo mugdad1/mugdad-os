@@ -127,4 +127,13 @@
   };
 
   environment.sessionVariables.BROWSER = "chromium";
+
+  # Admin path from the laptops, same keys grandpa carries: the box sits in a
+  # corner without a screen and is driven over SSH most of the time.
+  users.users.${variables.username}.openssh.authorizedKeys.keys = [
+    # t480s
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGqKVCK8tsd5zNpz0YXnJlElFsoyPi7ULK0S+uU/HX5L"
+    # victus
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILzZA07M7ZDGyfoCNOofI4uPwRS5s2VGgs8+gnqqtSzx"
+  ];
 }

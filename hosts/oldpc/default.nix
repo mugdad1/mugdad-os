@@ -1,9 +1,11 @@
 # oldpc — Core 2 Duo E7500 (Wolfdale), 4 GB DDR2-1066 (up from 1x2 GB on
 # 2026-12-11), Intel iGPU, Legacy BIOS.
-# Started as a deliberately lean Cinnamon box; on 2026-12-11 he asked for the
-# fleet's Hyprland setup and home stack on it ("also add hyprland to it with my
-# config"), so it imports ../../modules/desktop like the laptops. Cinnamon
-# stays as the X11 session next to it, which is the safer choice on this GPU.
+# Started as a deliberately lean Cinnamon box; on 2026-12-11 he asked for
+# Hyprland "with my config" and the fish setup. That means the gruvbox desktop
+# stack, not the laptops' full app suite: the desktop modules are imported
+# individually below and variables.nix lists the exact home modules, so Zen,
+# the flatpak apps, vscodium and the rest never land here. Cinnamon stays as
+# the X11 session next to Hyprland, the safer choice on this GPU.
 {
   lib,
   pkgs,
@@ -13,7 +15,15 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
-    ../../modules/desktop
+    # Individually rather than ../../modules/desktop, whose directory import
+    # also brings the flatpak app suite, artcraft and localsend.
+    ../../modules/desktop/fonts.nix
+    ../../modules/desktop/hyprland.nix
+    ../../modules/desktop/pipewire.nix
+    ../../modules/desktop/printing.nix
+    ../../modules/desktop/services.nix
+    ../../modules/desktop/sessions.nix
+    ../../modules/desktop/wayland.nix
     ../../modules/hardware/aic8800dc.nix
   ];
 
@@ -78,7 +88,7 @@
   systemd.oomd.enable = true;
 
   environment.systemPackages = with pkgs; [
-    chromium # fallback browser; zen-beta comes from the home stack
+    chromium # the only browser on this box
     gnome-terminal
     xed # simple text editor
     evince # PDF viewer (documents / print preview)
@@ -98,9 +108,31 @@
     hplipWithPlugin
   ];
 
-  # Browser defaults come from modules/home/apps/xdg.nix now that the home
-  # stack is imported here (zen-beta, Chromium as the fallback). No local
-  # xdg.mime overrides, or they would fight the shared ones.
+  # modules/home/apps/xdg.nix is not imported on this box, so the web handling
+  # stays local: Chromium for HTML, the native ArtCraft pair for documents.
+  xdg.mime.defaultApplications = {
+    "text/html" = ["chromium.desktop"];
+    "application/xhtml+xml" = ["chromium.desktop"];
+    "x-scheme-handler/http" = ["chromium.desktop"];
+    "x-scheme-handler/https" = ["chromium.desktop"];
+    "x-scheme-handler/about" = ["chromium.desktop"];
+    "x-scheme-handler/unknown" = ["chromium.desktop"];
+
+    "application/msword" = ["ai.storyteller.wordcraft.desktop"];
+    "application/rtf" = ["ai.storyteller.wordcraft.desktop"];
+    "text/rtf" = ["ai.storyteller.wordcraft.desktop"];
+    "application/vnd.oasis.opendocument.text" = ["ai.storyteller.wordcraft.desktop"];
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
+      "ai.storyteller.wordcraft.desktop"
+    ];
+
+    "application/vnd.oasis.opendocument.presentation" = ["ai.storyteller.deckcraft.desktop"];
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
+      "ai.storyteller.deckcraft.desktop"
+    ];
+  };
+
+  environment.sessionVariables.BROWSER = "chromium";
 
 
   # Admin path from the laptops, same keys grandpa carries: the box sits in a

@@ -37,6 +37,7 @@ gpu_for() {
     case "$1" in
         victus) echo "nvidia" ;;
         t480s) echo "intel" ;;
+        oldpc) echo "intel" ;;
         asus) echo "none" ;;
         *) echo "none" ;;
     esac
@@ -67,6 +68,7 @@ else
         18 78 5 \
         "victus" "HP Victus - laptop, NVIDIA" "$(radio victus "$DETECTED")" \
         "t480s" "ThinkPad T480s - laptop, Intel" "$(radio t480s "$DETECTED")" \
+        "oldpc" "Old desktop - Core 2 Duo, 2 GB, Cinnamon" "$(radio oldpc "$DETECTED")" \
         "asus" "ASUS X509 - headless server" "$(radio asus "$DETECTED")" \
         "grandpa" "Grandpa - headless server, GT 210" "$(radio grandpa "$DETECTED")" \
         3>&1 1>&2 2>&3) || exit 0

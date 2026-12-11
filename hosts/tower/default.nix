@@ -39,6 +39,24 @@
   # Moved out of xserver in 27.05.
   services.desktopManager.cinnamon.enable = true;
 
+  # Arabic desktop, same as oldpc: menus, dates and numbers come up in Arabic
+  # with English as the fallback. The Arabic faces (kacst sans, Amiri Naskh,
+  # Scheherazade) come from modules/desktop/fonts.nix, imported above.
+  i18n.defaultLocale = "ar_SA.UTF-8";
+  i18n.supportedLocales = [
+    "ar_SA.UTF-8/UTF-8"
+    "en_US.UTF-8/UTF-8"
+    "C.UTF-8/UTF-8"
+  ];
+
+  # LightDM starts the session from systemd's empty environment, so it never
+  # reads /etc/locale.conf and Cinnamon would come up English while the console
+  # is Arabic. Export the locale in the session script instead.
+  services.xserver.displayManager.sessionCommands = ''
+    export LANG=ar_SA.UTF-8
+    export LANGUAGE=ar_SA:en_US
+  '';
+
   # Only what "basics" means for this machine; the Mint app suite is clutter.
   services.cinnamon.apps.enable = false;
 

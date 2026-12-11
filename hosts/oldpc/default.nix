@@ -51,6 +51,20 @@
     user = variables.username;
   };
 
+  # Arabic desktop: menus, dates and numbers come up in Arabic, with English
+  # still generated for anything that assumes it. kacst gives an Arabic sans
+  # for the UI, Amiri a proper Naskh for reading; DejaVu stays the fallback.
+  i18n.defaultLocale = "ar_SA.UTF-8";
+  i18n.supportedLocales = [
+    "ar_SA.UTF-8/UTF-8"
+    "en_US.UTF-8/UTF-8"
+    "C.UTF-8/UTF-8"
+  ];
+  fonts.packages = with pkgs; [
+    kacst
+    amiri
+  ];
+
   # Skip the full Linux Mint app suite (pix, xviewer, celluloid, warpinator, …);
   # only what "basics" means for this machine is installed below.
   services.cinnamon.apps.enable = false;

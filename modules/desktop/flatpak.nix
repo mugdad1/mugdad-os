@@ -35,8 +35,9 @@ in {
     lib.mkForce "${managedInstallWithBus}";
 
   # Runtime refs are not covered by services.flatpak.packages (that only takes
-  # applications), so the NVIDIA GL runtime is installed here. It fails loudly
-  # when flathub has not published the ref for a brand-new driver yet.
+  # applications), so the NVIDIA GL runtime is installed here. It warns and
+  # succeeds when flathub has not published the ref for a brand-new driver yet —
+  # a failed unit would block the whole rebuild.
   systemd.services.flatpak-nvidia-gl = lib.mkIf config.hardware.nvidia.prime.offload.enable {
     description = "Install the flatpak NVIDIA GL runtime matching the host driver";
     # Same target as flatpak-managed-install, which itself runs before
@@ -61,11 +62,12 @@ in {
       RestartSec = "30s";
       TimeoutStartSec = "6min";
     };
-    # `network-online.target` only means an IP link exists: on this box wifi
-    # associates and blocky gets its upstream later, so flatpak can still die
-    # with "Could not resolve hostname". Most boots only need the already
-    # installed runtime, so check locally first and never touch the network.
-    # When a real install is needed, wait for DNS before invoking flatpak.
+    # This runtime is an optimisation, not a requirement: without it flatpaks
+    # fall back to the iGPU. It must never fail the unit, because a failed unit
+    # makes switch-to-configuration exit 4 and blocks the whole rebuild — the
+    # first switch after a driver bump then cannot complete at all. DNS at boot
+    # is also unreliable here, so wait briefly and give up quietly; the next
+    # switch retries.
     script = ''
       runtime="${nvidiaGlRuntime}"
       if ${pkgs.flatpak}/bin/flatpak info --system "$runtime" >/dev/null 2>&1; then
@@ -73,15 +75,19 @@ in {
         exit 0
       fi
 
-      for attempt in $(seq 1 60); do
-        if getent ahosts dl.flathub.org >/dev/null 2>&1; then
-          exec ${pkgs.flatpak}/bin/flatpak install --system --noninteractive flathub "$runtime"
-        fi
+      for attempt in $(seq 1 12); do
+        getent ahosts dl.flathub.org >/dev/null 2>&1 && break
         sleep 5
       done
 
-      echo "DNS for dl.flathub.org never came up; $runtime was not installed" >&2
-      exit 1
+      if ! getent ahosts dl.flathub.org >/dev/null 2>&1; then
+        echo "warning: DNS for dl.flathub.org is not up; skipping $runtime" >&2
+        exit 0
+      fi
+
+      ${pkgs.flatpak}/bin/flatpak install --system --noninteractive flathub "$runtime" ||
+        echo "warning: could not install $runtime; flatpaks will use the iGPU" >&2
+      exit 0
     '';
   };
 

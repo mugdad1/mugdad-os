@@ -169,8 +169,14 @@ cmd_trim() {
 }
 
 case "${1:-help}" in
-    rebuild) cmd_rebuild "${2:-}" "${3:-}" ;;
-    update) cmd_update "${2:-}" ;;
+    rebuild)
+        shift
+        cmd_rebuild "$@"
+        ;;
+    update)
+        shift
+        cmd_update "$@"
+        ;;
     diag) cmd_diag ;;
     cleanup) cmd_cleanup "${2:-1}" ;;
     trim) cmd_trim ;;

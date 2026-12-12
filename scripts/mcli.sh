@@ -27,10 +27,10 @@ Usage: mcli <command> [options]
 Commands:
   rebuild [host] [builder]
                   Rebuild NixOS. No host = this machine. With a host, the config
-                  is built on the target itself (builder = "target", the
-                  default), on the machine you run this from ("here"), or on
-                  another host (e.g. "victus"), then switched there over the
-                  tailnet
+                  is built on the machine you run this from by default
+                  (builder = "here"), then switched there over the tailnet.
+                  Pass "target" to build on the target itself, or another
+                  host name (e.g. "victus") to build there
   update [host]   Update flake inputs, rebuild, and update Flatpak apps
   diag           System diagnostics
   cleanup        Clean old generations
@@ -41,8 +41,8 @@ Hosts: $(host_names)
 
 Examples:
   mcli rebuild                 # this machine, built here
-  mcli rebuild grandpa         # build on grandpa, switch it
-  mcli rebuild grandpa here    # build here instead, then switch grandpa
+  mcli rebuild grandpa         # build here, then switch grandpa
+  mcli rebuild grandpa target  # build on grandpa instead
   mcli rebuild asus victus     # build on victus, switch asus
   mcli update
   mcli diag
@@ -74,7 +74,7 @@ tailnet_suffix() {
 
 cmd_rebuild() {
     local host="${1:-${HOSTNAME}}"
-    local where="${2:-target}"
+    local where="${2:-here}"
     where="${where#--}"
     if [ "${host}" = "${HOSTNAME}" ]; then
         info "Rebuilding NixOS for ${host}..."

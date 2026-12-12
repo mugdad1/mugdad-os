@@ -44,6 +44,7 @@ in ''
 
   -- Screenshots
   hl.bind("Print",                   hl.dsp.exec_cmd("screenshot --save"))
+  hl.bind("SHIFT + slash",           hl.dsp.exec_cmd("screenshot --save"))
   hl.bind(mod .. " + Print",         hl.dsp.exec_cmd("screenshot --copy"))
   hl.bind(mod .. " + SHIFT + Print", hl.dsp.exec_cmd("screenshot --swappy"))
 

@@ -32,7 +32,7 @@
     max-players=10
     view-distance=8
     simulation-distance=6
-    difficulty=peaceful
+    difficulty=normal
     gamemode=survival
     # Household server: everyone plays on TLauncher with offline profiles and
     # nobody owns a Microsoft account, so Mojang session auth would reject

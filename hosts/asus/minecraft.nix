@@ -32,7 +32,7 @@
     max-players=10
     view-distance=8
     simulation-distance=6
-    difficulty=normal
+    difficulty=peaceful
     gamemode=survival
     # Household server: everyone plays on TLauncher with offline profiles and
     # nobody owns a Microsoft account, so Mojang session auth would reject
@@ -40,9 +40,9 @@
     # join with any name (LAN / tailnet only).
     online-mode=false
     white-list=false
-    # Kept in step with the runtime gamerule (gamerule pvp) so a restart does
-    # not silently flip friendly fire back on or off.
-    pvp=false
+    # Friendly fire on (kids asked to be able to hit each other). Keep in step
+    # with the runtime setting so a restart does not flip it back.
+    pvp=true
     server-port=25565
     enable-command-block=false
     spawn-protection=0

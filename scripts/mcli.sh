@@ -123,9 +123,31 @@ cmd_update() {
         info "Updating Flatpak apps..."
         # sudo drops the session bus, which makes flatpak die with
         # "dbus-launch --autolaunch" errors; give it a private session bus.
-        sudo dbus-run-session -- flatpak update -y --noninteractive ||
-            warn "Flatpak update had errors (see output above)"
-        ok "Flatpak update complete"
+        # Registry downloads (ghcr.io) time out often enough that retrying a
+        # couple of times is worth it; keep the output in a log on failure.
+        local log attempt rc=1
+        log=$(mktemp -t flatpak-update.XXXXXX.log)
+        for attempt in 1 2 3; do
+            # The log stays user-owned on purpose, so redirect before sudo.
+            # shellcheck disable=SC2024
+            if sudo dbus-run-session -- flatpak update -y --noninteractive \
+                > "${log}" 2>&1; then
+                rc=0
+                break
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+                warn "Flatpak update failed (attempt ${attempt}/3), retrying in 10s..."
+                sleep 10
+            fi
+        done
+        # Drop the session-bus chatter and the harmless teardown message.
+        grep -viE 'dbus-daemon\[|A connection to the bus can.t be made' "${log}" || true
+        if [ "${rc}" -eq 0 ]; then
+            rm -f "${log}"
+            ok "Flatpak update complete"
+        else
+            warn "Flatpak update failed after 3 attempts; log kept at ${log}"
+        fi
     else
         warn "flatpak is not installed, skipping"
     fi

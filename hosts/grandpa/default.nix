@@ -52,6 +52,16 @@
   };
   boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
 
+  # The 1 TB Seagate (ST1000LM035) that replaced the 80 GB WD. One ext4 volume
+  # labelled `backup`, mounted by label because the sdX names swap between
+  # boots (the WD and the Seagate have traded a/b already). `nofail` keeps an
+  # unplugged or slow drive from stalling boot.
+  fileSystems."/srv/backup" = {
+    device = "/dev/disk/by-label/backup";
+    fsType = "ext4";
+    options = ["nofail" "x-systemd.device-timeout=10s" "noatime"];
+  };
+
   # Headless: the only way in is SSH. These keys belong to t480s and victus;
   # the installed system has no password for ${username} yet, so key login is
   # the bootstrap path.

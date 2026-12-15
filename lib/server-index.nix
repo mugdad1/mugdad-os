@@ -15,6 +15,10 @@
       name = "grandpa";
       ip = "100.92.132.38";
     }
+    {
+      name = "asus";
+      ip = "100.92.54.61";
+    }
   ];
 
   # name · host · port · what it is.
@@ -34,23 +38,24 @@
     }
     {
       name = "invidious";
-      host = "grandpa";
+      host = "asus";
       port = "8092";
       desc = "self-hosted YouTube front end + API — FreeTube / NewPipe / web ui";
-      note = "tailnet only";
+      note = "lan + tailnet";
     }
     {
       name = "forgejo";
-      host = "grandpa";
+      host = "asus";
       port = "3000";
       desc = "git, self-hosted — replaced gitea";
+      note = "lan + tailnet";
     }
     {
       name = "gitea mirror";
-      host = "grandpa";
+      host = "asus";
       port = "4321";
       desc = "github → forgejo mirroring, native systemd";
-      note = "tailnet only";
+      note = "lan + tailnet";
     }
     {
       name = "searxng";

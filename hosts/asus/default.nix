@@ -4,12 +4,11 @@
 # reports 0 energy and no capacity, so there is nothing to charge-limit.
 # No second disk is fitted; the /srv/storage mount below is a reserved slot.
 #
-# As of 2026-12-06 this host runs only the Minecraft server: the web stack
-# (Forgejo, Seafile, SearXNG, Invidious, study, web-project) moved back to
-# grandpa. The swap puts the game on the faster CPU and the SSD, and leaves
-# the always-on services on grandpa's wired link. Its Wi-Fi now has its
-# antennas attached (-52 dBm, 325 Mbit PHY, zero retries), which is what made
-# this trade viable.
+# As of 2026-12-15 this host runs the Minecraft server plus the services that
+# are pure random I/O: Forgejo, gitea-mirror and Invidious. They were grandpa's
+# worst boot units (96 s, then 87 s at the head of its critical chain) and this
+# box is the only one in the fleet with an SSD. Seafile, study and web-project
+# stay on grandpa, where the 1 TB data disk is.
 #
 # Imports modules/core plus host-local siblings; never modules/desktop.
 {
@@ -24,6 +23,9 @@
     ./packages.nix
     ./minecraft.nix
     ./router-reboot.nix
+    ./forgejo.nix
+    ./gitea-mirror.nix
+    ./invidious.nix
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
@@ -53,6 +55,11 @@
     fsType = "ext4";
     options = ["nofail" "x-systemd.device-timeout=10"];
   };
+
+  # Invidious is the only containerised thing here, and its images plus the
+  # PostgreSQL volume live on the root SSD; data-root stays at the default
+  # /var/lib/docker rather than grandpa's 1 TB data disk.
+  virtualisation.docker.enable = true;
 
   # 8 GiB with no desktop: compressed swap protects the budget if a build
   # spikes, and the Minecraft JVM can use the rest of the RAM.

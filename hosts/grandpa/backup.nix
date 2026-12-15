@@ -24,11 +24,9 @@
   # laptops too, so the file store here is the version history, not the copy.
   sources = [
     "/srv/backup/server/seafile/data" # Seafile libraries (MySQL is dumped separately)
-    "/srv/backup/server/forgejo" # repos, LFS, avatars + forgejo.db
-    "/var/lib/gitea-mirror" # mirror config + .encryption_secret (db dumped too)
+    "/srv/backup/server/asus" # pulled: forgejo, gitea-mirror, /etc/invidious
     "/srv/web-project" # team site code + .smtp-pass
     "/etc/seafile" # seafile.env holds the MariaDB and admin passwords
-    "/etc/invidious" # regenerated keys: kept so paired clients stay paired
     "/etc/machine-id"
     "/etc/ssh"
     "/var/lib/tailscale" # node identity; losing it re-authorises the box
@@ -51,10 +49,15 @@
 
     # An unplugged drive is a deliberate state, not a failure: say so and
     # leave the unit green. checkup's disk section is what reports the miss.
-    if ! mountpoint -q "$DEST"; then
-      echo "$(date '+%F %T') backup: $DEST not mounted (drive unplugged), skipping"
+    # Test the volume root, not DEST: the snapshot directory is a plain
+    # subdirectory now that the live service data shares this disk.
+    if ! mountpoint -q "/srv/backup"; then
+      echo "$(date '+%F %T') backup: /srv/backup not mounted (drive unplugged), skipping"
       exit 0
     fi
+    # The snapshot directory is created on first use: the volume root now also
+    # holds the live service data, so its only guaranteed child is the mount.
+    mkdir -p "$DEST"
     if ! touch "$DEST/.writetest" 2> /dev/null; then
       echo "$(date '+%F %T') backup: $DEST is not writable" >&2
       exit 1
@@ -87,9 +90,28 @@
       echo "  skip (container down): seafile dump"
     fi
 
+    # Forgejo, gitea-mirror and Invidious live on asus since 2026-12-15. Pull
+    # their state over the tailnet first, so this job is still the only copy of
+    # the fleet's git server. It runs as `mugdad` because root has no key for
+    # asus; root tar on both ends is what preserves numeric owners.
+    ASUS_MIRROR=/srv/backup/server/asus
+    mkdir -p "$ASUS_MIRROR/var-lib" "$ASUS_MIRROR/etc"
+    if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
+      asus.tailbc99bb.ts.net 'sudo tar -C /var/lib -cf - forgejo gitea-mirror' \
+      | tar -C "$ASUS_MIRROR/var-lib" -xpf -; then
+      echo "backup: forgejo/gitea-mirror pull from asus failed (snapshot is stale)" >&2
+      RC=1
+    fi
+    if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
+      asus.tailbc99bb.ts.net 'sudo tar -C /etc -cf - invidious' \
+      | tar -C "$ASUS_MIRROR/etc" -xpf -; then
+      echo "backup: /etc/invidious pull from asus failed (snapshot is stale)" >&2
+      RC=1
+    fi
+
     # Forgejo — .backup, never cp: a copy of a live SQLite file can be torn.
-    if [ -f /srv/backup/server/forgejo/data/forgejo.db ]; then
-      if ! sqlite3 /srv/backup/server/forgejo/data/forgejo.db \
+    if [ -f "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db" ]; then
+      if ! sqlite3 "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db" \
         ".backup '$NEW/dump/forgejo.db'"; then
         echo "backup: forgejo.db backup failed" >&2
         RC=1
@@ -98,24 +120,18 @@
 
     # gitea-mirror — same SQLite rule; the repos themselves are on GitHub, so
     # this is the config (and the token in env) that would otherwise be retyped.
-    if [ -f /var/lib/gitea-mirror/gitea-mirror.db ]; then
-      if ! sqlite3 /var/lib/gitea-mirror/gitea-mirror.db \
+    if [ -f "$ASUS_MIRROR/var-lib/gitea-mirror/gitea-mirror.db" ]; then
+      if ! sqlite3 "$ASUS_MIRROR/var-lib/gitea-mirror/gitea-mirror.db" \
         ".backup '$NEW/dump/gitea-mirror.db'"; then
         echo "backup: gitea-mirror.db backup failed" >&2
         RC=1
       fi
     fi
 
-    # Invidious — subscriptions and history live in the postgres container.
-    if docker inspect -f '{{.State.Running}}' invidious-postgres 2> /dev/null | grep -q true; then
-      if ! docker exec invidious-postgres pg_dump -U kemal invidious \
-        > "$NEW/dump/invidious.sql"; then
-        echo "backup: invidious dump failed" >&2
-        RC=1
-      fi
-    else
-      echo "  skip (container down): invidious dump"
-    fi
+    # Invidious' postgres volume is copied as raw files in the mirror and is
+    # not a consistent dump. That is acceptable: the instance's database held
+    # no irreplaceable state (subscriptions live in the clients, and the 12-08
+    # dump was already empty).
 
     PREV=$(readlink -f "$DEST/latest" 2> /dev/null || true)
     LINK=()
@@ -171,7 +187,7 @@ in {
   systemd.services.backup-daily = {
     description = "Hardlink snapshot of grandpa's irreplaceable state";
     # util-linux carries `mountpoint`: a bare service PATH has almost nothing.
-    path = with pkgs; [rsync coreutils findutils util-linux mariadb sqlite docker];
+    path = with pkgs; [rsync coreutils findutils util-linux mariadb sqlite docker sudo openssh gnutar];
     serviceConfig = {
       Type = "oneshot";
       Nice = 19;

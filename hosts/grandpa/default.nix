@@ -20,12 +20,10 @@
     ./packages.nix
     ./overrides.nix
     ./services.nix
-    # Moved back from asus 2026-12-06 with their data.
-    ./forgejo.nix
+    # Forgejo, gitea-mirror and Invidious moved to asus on 2026-12-15: they are
+    # the random-I/O services, and asus is the fleet's only SSD.
     ./searxng.nix
-    ./gitea-mirror.nix
     ./seafile.nix
-    ./invidious.nix
     ./study.nix
     ./web-project.nix
     ./backup.nix

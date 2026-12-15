@@ -1,7 +1,10 @@
 # Invidious — self-hosted YouTube front end + API, tailnet only (:8092).
 # Replaces the rejected MeTube + Jellyfin stack (2026-11-19, decisions row 270).
 #
-# Moved back from asus on 2026-12-06 with its PostgreSQL volume and
+# Moved here from grandpa on 2026-12-15: it was the head of grandpa's critical
+# boot chain (87 s, plus 38 s of docker.service behind it) because it waits on
+# healthchecks and pulls its containers off a 5400 rpm disk. asus has an SSD
+# and a six-years-newer CPU. It came with its PostgreSQL volume and
 # /etc/invidious/invidious.env, so the instance keeps its database.
 #
 # Three containers: the app, PostgreSQL 14, and invidious-companion. Companion
@@ -18,7 +21,6 @@
 # Read them with: sudo cat /etc/invidious/invidious.env
 {
   pkgs,
-  variables,
   ...
 }: let
   port = 8092;
@@ -31,10 +33,12 @@
         image: quay.io/invidious/invidious:2.20261114.0
         container_name: invidious
         restart: unless-stopped
-        # Docker bypasses the NixOS firewall with its own DNAT rules; bind the
-        # tailnet address so this is not reachable from the LAN.
+        # Published on every interface on purpose (his call, 2026-12-15): this
+        # is not tailnet-only. Docker's DNAT bypasses the NixOS firewall, so
+        # the port rule below is what decides who reaches it — it is the same
+        # box's LAN and tailnet, nothing is forwarded from the router.
         ports:
-          - "${variables.tailnetIP}:${toString port}:3000"
+          - "${toString port}:3000"
         environment:
           INVIDIOUS_CONFIG: |
             db:
@@ -48,10 +52,12 @@
             invidious_companion:
               - private_url: "http://companion:8282/companion"
             invidious_companion_key: ''${INVIDIOUS_COMPANION_KEY}
-            # An IP is fine here: make_host_url() builds absolute API URLs from
-            # domain + external_port. Without this, `?local=true` (the proxy
-            # flag phone clients need) returns unusable relative URLs.
-            domain: "${variables.tailnetIP}"
+            # An absolute host is needed here: make_host_url() builds absolute
+            # API URLs from domain + external_port. Without it, `?local=true`
+            # (the proxy flag phone clients need) returns unusable relative
+            # URLs. MagicDNS, not an address, so a re-auth or reinstall does
+            # not silently break every client.
+            domain: "asus.tailbc99bb.ts.net"
             external_port: 8092
             https_only: false
             default_user_preferences:
@@ -193,6 +199,7 @@ in {
     };
   };
 
-  # Direct tailnet HTTP: no public domain, no TLS cert, no reverse proxy.
-  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [port];
+  # LAN + tailnet, by his word 2026-12-15 — not tailnet-only. Nothing is
+  # forwarded from the router, so "LAN" means this house.
+  networking.firewall.allowedTCPPorts = [port];
 }

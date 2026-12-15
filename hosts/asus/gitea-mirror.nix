@@ -1,6 +1,6 @@
-# gitea-mirror — GitHub → Forgejo mirroring, native systemd on grandpa (back
-# here since 2026-12-06). Tailnet-only on :4321; the unit reads
-# /var/lib/gitea-mirror/env.
+# gitea-mirror — GitHub → Forgejo mirroring, native systemd here since
+# 2026-12-15 (it followed Forgejo off grandpa's platter). On :4321, LAN and
+# tailnet; the unit reads /var/lib/gitea-mirror/env.
 {pkgs, ...}: let
   giteaMirror = pkgs.callPackage ../../pkgs/gitea-mirror.nix {};
 in {
@@ -59,5 +59,6 @@ in {
     };
   };
 
-  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [4321];
+  # LAN + tailnet, same call as Forgejo and Invidious (2026-12-15).
+  networking.firewall.allowedTCPPorts = [4321];
 }

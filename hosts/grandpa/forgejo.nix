@@ -25,7 +25,7 @@ _: {
       repository.DEFAULT_BRANCH = "main";
     };
     database.type = "sqlite3";
-    stateDir = "/var/lib/forgejo";
+    stateDir = "/srv/backup/server/forgejo";
   };
 
   # Reachable over the tailnet only, like the header says. Opening this on

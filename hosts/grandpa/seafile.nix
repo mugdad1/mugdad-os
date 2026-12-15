@@ -3,7 +3,7 @@
 # (unmaintained), so the official image runs under Docker, enabled in
 # ./default.nix.
 #
-# Moved back from asus on 2026-12-06 with its data: /var/lib/seafile (MariaDB
+# Moved back from asus on 2026-12-06 with its data: /srv/backup/server/seafile (MariaDB
 # tables + libraries) and /etc/seafile/seafile.env came across, so the
 # existing accounts and files keep working.
 #
@@ -28,7 +28,7 @@
           MYSQL_ROOT_PASSWORD: ''${SEAFILE_DB_PASSWORD}
           MYSQL_LOG_CONSOLE: "true"
         volumes:
-          - /var/lib/seafile/mysql:/var/lib/mysql
+          - /srv/backup/server/seafile/mysql:/var/lib/mysql
         networks: [seafile-net]
 
       memcached:
@@ -48,7 +48,7 @@
         ports:
           - "${variables.tailnetIP}:${toString port}:80"
         volumes:
-          - /var/lib/seafile/data:/shared
+          - /srv/backup/server/seafile/data:/shared
         # seahub refuses to start if pids/seahub.pid names a dead process, and
         # that file lives in the container's writable layer, which survives a
         # `restart: unless-stopped`. An unclean shutdown therefore left the web

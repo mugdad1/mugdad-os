@@ -28,6 +28,7 @@
     ./invidious.nix
     ./study.nix
     ./web-project.nix
+    ./backup.nix
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
@@ -90,6 +91,12 @@
   # volumes came over from asus as raw directories, so their contents are
   # already in place before the first `compose up`.
   virtualisation.docker.enable = true;
+  # Images, containers and named volumes live on the 1 TB Seagate (139 MB/s)
+  # rather than the 250 GB WD (spinning, ~2008). Invidious's Postgres volume
+  # is a named volume, so it moves with this.
+  virtualisation.docker.daemon.settings = {
+    data-root = "/srv/backup/server/docker";
+  };
 
   # The service index: nginx on :80 over the tailnet, rendered from
   # lib/server-index.nix so a rebuild is the publish.

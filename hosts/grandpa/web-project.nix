@@ -12,6 +12,8 @@
   services.mysql = {
     enable = true;
     package = pkgs.mariadb;
+    # Same reason as Docker's data-root: keep the datadir off the old WD.
+    dataDir = "/srv/backup/server/mysql";
     ensureDatabases = ["web_project"];
     ensureUsers = [
       {

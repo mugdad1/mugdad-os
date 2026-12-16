@@ -2,10 +2,12 @@
 # no discrete GPU. Imports modules/core plus host-local siblings; never
 # modules/desktop.
 #
-# As of 2026-12-06 this is the always-on web box again: the whole service
-# stack (Forgejo, Seafile, SearXNG, Invidious, study, web-project) moved back
-# from asus, which now runs the Minecraft server on its SSD. Wired 1 GbE and
-# ~5 GiB free RAM make it the better host for the long-running services.
+# This is the always-on web box: Seafile, SearXNG, study, web-project and the
+# nginx index. Forgejo, gitea-mirror and Invidious left for asus on 2026-12-15
+# (they are the random-I/O services; asus has the fleet's only SSD). Wired
+# 1 GbE, ~5 GiB free RAM, and the data disk is now a 1 TB Seagate — but the
+# system disk is still a 2008 5400 rpm WD, which is what the boot ordering
+# below is about.
 {
   username,
   lib,
@@ -30,6 +32,31 @@
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
+
+  # --- boot on a seek-bound system disk ------------------------------------
+  # The system disk is a WD2500BEVS (2008, 5400 rpm, ~35 MB/s) and every boot
+  # starts with a cold page cache. Under systemd's default parallelism the
+  # heavy starters all read at once and spend the boot seeking against each
+  # other: on 2026-12-16 dockerd printed its first line **54 s** after systemd
+  # forked it, php-fpm took 66 s to reach "ready to handle connections", and
+  # tailscaled 39 s to print "Program starting" — all three were waiting on the
+  # same head, not on their own work. Chain them so each cold read finishes
+  # before the next begins. The order starts with mariadb because its data is
+  # what srv-backup.mount (and therefore the 1 TB) has just been mounted for;
+  # seafile.service already waits for both docker and tailscaled, so it stays
+  # last on its own dependencies.
+  #
+  # Measured on the same box, one reboot each way (2026-12-16): parallel
+  # **2 min 14 s**, chained **1 min 59.6 s**, and every chained unit's own time
+  # collapsed because it was no longer queueing behind the others — docker
+  # 85.6 s -> 34.6, php-fpm 66.8 -> 6.2, home-manager 65.3 -> 5.8, tailscaled
+  # 40.4 -> 3.8, mariadb 40.0 -> 24.6. The sum of those five went from 298 s to
+  # 75 s inside the same wall clock, which is the evidence that this was
+  # contention and not slow software.
+  systemd.services.docker.after = ["mysql.service"];
+  systemd.services.home-manager-mugdad.after = ["docker.service"];
+  systemd.services.phpfpm-web.after = ["home-manager-mugdad.service"];
+  systemd.services.tailscaled.after = ["phpfpm-web.service"];
 
   # This box's firmware is booting in LEGACY/CSM mode: the 2026-12-09 installer
   # ISO came up with no /sys/firmware/efi and `efibootmgr` reporting "EFI

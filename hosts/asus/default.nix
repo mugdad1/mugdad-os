@@ -47,6 +47,17 @@
     options rtw88_core disable_lps_deep=1
   '';
 
+  # acpi_tad (ACPI Time and Alarm Device) registers itself as rtc0, so it wins
+  # both /dev/rtc and the kernel's boot-time clock read — but its clock cannot
+  # actually be read or written (`hwclock --rtc /dev/rtc0` times out, while
+  # rtc_cmos reads fine). Every cold boot therefore came up at
+  # 2026-11-05 16:25 until NTP stepped it: the journal timestamps for those
+  # minutes are wrong, and a calendar timer fires when the clock jumps past its
+  # elapse, which is how `invidious-restart` ran at 05:43 on 2026-12-16
+  # instead of 04:40. Blacklisting it leaves rtc_cmos as rtc0. Nothing here
+  # uses wake alarms.
+  boot.blacklistedKernelModules = ["acpi_tad"];
+
   # Reserved slot for a future disk. Label, not UUID, so the disk can move to
   # a USB enclosure without editing anything; nofail so no disk never blocks
   # boot.

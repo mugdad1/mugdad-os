@@ -170,7 +170,7 @@ in {
     description = "Restart Invidious and companion (YouTube session refresh)";
     after = ["invidious.service"];
     wants = ["invidious.service"];
-    path = [pkgs.docker pkgs.coreutils];
+    path = [pkgs.docker pkgs.coreutils pkgs.systemd];
     serviceConfig = {
       Type = "oneshot";
     };
@@ -178,6 +178,20 @@ in {
       set -a
       . /etc/invidious/invidious.env
       set +a
+
+      # A calendar timer fires whenever the clock jumps past its elapse point,
+      # so a bad RTC + NTP step can run this at any hour (2026-12-16: 05:43
+      # instead of 04:40). Restarting a stack that just came up only discards
+      # a fresh PO token — the exact churn this daily timer exists to avoid —
+      # so skip when invidious has been up for less than 30 minutes.
+      started=$(systemctl show -p ActiveEnterTimestampMonotonic --value invidious.service)
+      now=$(cut -d. -f1 /proc/uptime)
+      if [ -n "$started" ] && [ "$started" != 0 ] &&
+        [ $((now * 1000000 - started)) -lt $((30 * 60 * 1000000)) ]; then
+        echo "invidious started $(( (now * 1000000 - started) / 60000000 )) min ago — skipping the restart"
+        exit 0
+      fi
+
       docker compose --project-directory /etc/invidious -f /etc/invidious/docker-compose.yml restart invidious companion
     '';
   };

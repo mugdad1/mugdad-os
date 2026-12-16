@@ -92,10 +92,32 @@
   # Answer the house on the Wi-Fi LAN (wlan0) and the tailnet only. Scoping by
   # interface keeps blocky off any other link; a bare allowedTCPPorts = [53]
   # opened DNS on every interface.
-  networking.firewall.interfaces."wlan0".allowedTCPPorts = [53];
+  networking.firewall.interfaces."wlan0".allowedTCPPorts = [53 80];
   networking.firewall.interfaces."wlan0".allowedUDPPorts = [53];
-  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [53];
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [53 80];
   networking.firewall.interfaces."tailscale0".allowedUDPPorts = [53];
+
+  # Front door for the .lan names blocky publishes. Each vhost proxies to the
+  # local service, so the bare name works on :80; Forgejo and Invidious still
+  # redirect to their configured MagicDNS URLs after login. Body size is
+  # unlimited on Forgejo because git pushes over HTTP exceed nginx's 1 MiB
+  # default.
+  services.nginx = {
+    enable = true;
+    recommendedProxySettings = true;
+    virtualHosts = {
+      "forgejo.lan" = {
+        extraConfig = "client_max_body_size 0;";
+        locations."/".proxyPass = "http://127.0.0.1:3000";
+      };
+      "gitea.lan" = {
+        locations."/".proxyPass = "http://127.0.0.1:4321";
+      };
+      "invidious.lan" = {
+        locations."/".proxyPass = "http://127.0.0.1:8092";
+      };
+    };
+  };
 
   # Garbage collection is already fleet-wide: modules/core/nh.nix enables
   # programs.nh.clean (weekly, --keep-since 14d --keep 10). Turning on

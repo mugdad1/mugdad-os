@@ -35,7 +35,7 @@ in {
       NODE_ENV = "production";
       # Placeholders, overridden by EnvironmentFile below.
       BETTER_AUTH_URL = "http://127.0.0.1:4321";
-      BETTER_AUTH_TRUSTED_ORIGINS = "http://127.0.0.1:4321";
+      BETTER_AUTH_TRUSTED_ORIGINS = "http://127.0.0.1:4321,http://gitea.lan";
       PUBLIC_BETTER_AUTH_URL = "http://127.0.0.1:4321";
     };
 

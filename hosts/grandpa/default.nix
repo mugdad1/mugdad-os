@@ -127,10 +127,18 @@
   # lib/server-index.nix so a rebuild is the publish.
   services.nginx = {
     enable = true;
-    virtualHosts.index = {
-      default = true;
-      root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
-      extraConfig = "index index.html;";
+    virtualHosts = {
+      index = {
+        default = true;
+        root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
+        extraConfig = "index index.html;";
+      };
+      # seafile.lan resolves here (blocky); seahub itself stays bound to the
+      # tailnet address on :8090, so nginx proxies to that address.
+      "seafile.lan" = {
+        extraConfig = "client_max_body_size 0;";
+        locations."/".proxyPass = "http://100.92.132.38:8090";
+      };
     };
   };
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [80];

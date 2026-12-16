@@ -43,6 +43,21 @@ in {
           {upstream = "tcp+udp:${dnsBox}";}
         ];
 
+      # Names for the fleet's web pages. Tailnet addresses on purpose: they
+      # never move, while asus' Wi-Fi address is DHCP. Each host's nginx
+      # answers :80 for its own names, so `http://forgejo.lan` needs no port.
+      # IPv6 is off fleet-wide, so only A records exist.
+      customDNS = {
+        customTTL = "1h";
+        filterUnmappedTypes = true;
+        mapping = {
+          "forgejo.lan" = "100.92.54.61";
+          "gitea.lan" = "100.92.54.61";
+          "invidious.lan" = "100.92.54.61";
+          "seafile.lan" = "100.92.132.38";
+        };
+      };
+
       caching = {
         minTime = "5m";
         maxTime = "30m";

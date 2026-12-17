@@ -33,7 +33,7 @@
     "/home/${username}/.ssh"
     "/home/${username}/.seafile-cli" # daemon token: no re-login needed
     "/home/${username}/.config/router-reboot" # router password, if copied over
-    "/home/${username}/projects" # wiki + study, should origin ever disappear
+    "/home/${username}/projects" # projects, should origin ever disappear
   ];
 
   # Built as Nix, not exported: the script indexes this as a shell array, and

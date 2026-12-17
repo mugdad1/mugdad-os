@@ -10,7 +10,7 @@
     (python3.withPackages (p: [p.pyserial p.aioesphomeapi]))
     picocom
 
-    # Agent tooling: node for the study repo's tests.
+    # Agent tooling: node.
     nodejs
   ];
 }

@@ -7,7 +7,7 @@
 # As of 2026-12-15 this host runs the Minecraft server plus the services that
 # are pure random I/O: Forgejo, gitea-mirror and Invidious. They were grandpa's
 # worst boot units (96 s, then 87 s at the head of its critical chain) and this
-# box is the only one in the fleet with an SSD. Seafile, study and web-project
+# box is the only one in the fleet with an SSD. Seafile and web-project
 # stay on grandpa, where the 1 TB data disk is.
 #
 # Imports modules/core plus host-local siblings; never modules/desktop.

@@ -117,6 +117,7 @@
     file-roller
     gnome-calculator
     htop
+    vlc # media player; default for the audio/video handlers below
 
     # ArtCraft office suite: only the word processor and presentations app,
     # installed natively from nixpkgs instead of flatpak (a flatpak runtime is
@@ -132,7 +133,8 @@
   ];
 
   # Chromium is the web handler; this host does not import the home xdg stack.
-  # Documents open in the native ArtCraft apps instead of a flatpak office suite.
+  # Documents open in the native ArtCraft apps instead of a flatpak office suite,
+  # while VLC owns all audio and video.
   xdg.mime.defaultApplications = {
     "text/html" = ["chromium.desktop"];
     "application/xhtml+xml" = ["chromium.desktop"];
@@ -153,6 +155,23 @@
     "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
       "ai.storyteller.deckcraft.desktop"
     ];
+
+    "audio/aac" = ["vlc.desktop"];
+    "audio/mpeg" = ["vlc.desktop"];
+    "audio/ogg" = ["vlc.desktop"];
+    "audio/opus" = ["vlc.desktop"];
+    "audio/wav" = ["vlc.desktop"];
+    "audio/webm" = ["vlc.desktop"];
+    "audio/x-matroska" = ["vlc.desktop"];
+
+    "video/mp2t" = ["vlc.desktop"];
+    "video/mp4" = ["vlc.desktop"];
+    "video/mpeg" = ["vlc.desktop"];
+    "video/ogg" = ["vlc.desktop"];
+    "video/webm" = ["vlc.desktop"];
+    "video/x-flv" = ["vlc.desktop"];
+    "video/x-matroska" = ["vlc.desktop"];
+    "video/x-msvideo" = ["vlc.desktop"];
   };
 
   environment.sessionVariables.BROWSER = "chromium";

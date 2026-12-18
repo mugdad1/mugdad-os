@@ -81,13 +81,14 @@ in {
   services.upower.enable = true;
 
   environment.systemPackages = with pkgs; [
-    chromium # the only browser, same as oldpc
+    chromium # default browser; Zen is installed via home-manager as an alternative
     gnome-terminal
     xed-editor # simple text editor (Linux Mint Xed, not Intel XED)
     evince # PDF viewer (documents / print preview)
     file-roller
     gnome-calculator
-    vlc # media player, owns the video handlers below
+    vlc # media player, owns the audio/video handlers below
+    pavucontrol # GUI sound settings (Waybar's right-click target)
     htop
     btop
 
@@ -114,8 +115,9 @@ in {
   ];
 
   # modules/home/apps/xdg.nix is not imported on this host, so the web and
-  # document handling stays local: Chromium for HTML, the ArtCraft flatpaks for
-  # Word/PowerPoint files, and VLC for video.
+  # document handling stays local: Chromium for HTML (Zen is installed but not
+  # the default), the ArtCraft flatpaks for Word/PowerPoint files, and VLC for
+  # all audio and video (never SoundCraft).
   xdg.mime.defaultApplications = {
     "text/html" = ["chromium.desktop"];
     "application/xhtml+xml" = ["chromium.desktop"];
@@ -137,11 +139,23 @@ in {
       "ai.storyteller.deckcraft.desktop"
     ];
 
+    # VLC owns every audio/video type on this host, not SoundCraft.
+    "audio/aac" = ["vlc.desktop"];
+    "audio/mpeg" = ["vlc.desktop"];
+    "audio/ogg" = ["vlc.desktop"];
+    "audio/opus" = ["vlc.desktop"];
+    "audio/wav" = ["vlc.desktop"];
+    "audio/webm" = ["vlc.desktop"];
+    "audio/x-matroska" = ["vlc.desktop"];
+
+    "video/mp2t" = ["vlc.desktop"];
     "video/mp4" = ["vlc.desktop"];
-    "video/x-matroska" = ["vlc.desktop"];
-    "video/webm" = ["vlc.desktop"];
-    "video/x-msvideo" = ["vlc.desktop"];
     "video/mpeg" = ["vlc.desktop"];
+    "video/ogg" = ["vlc.desktop"];
+    "video/webm" = ["vlc.desktop"];
+    "video/x-flv" = ["vlc.desktop"];
+    "video/x-matroska" = ["vlc.desktop"];
+    "video/x-msvideo" = ["vlc.desktop"];
   };
 
   environment.sessionVariables.BROWSER = "chromium";

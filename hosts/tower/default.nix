@@ -1,22 +1,27 @@
 # Dell Precision Tower 3420 — Kaby Lake i5-7400, Intel HD 630, 16 GB DDR4-2133,
-# SATA SSD, UEFI. Same small desktop as oldpc (Cinnamon, the basic app set,
-# no Hyprland), but with the ArtCraft suite from flatpak, VLC, and the iGPU
-# driving two outputs: DisplayPort -> HDMI -> main monitor, HDMI -> projector.
+# SATA SSD, UEFI. Same desktop stack as the laptops (Cinnamon + Hyprland),
+# with the ArtCraft suite from flatpak, VLC, and the iGPU driving two outputs:
+# DisplayPort -> HDMI -> main monitor, HDMI -> projector. The HD 630 is Gen9.5,
+# so Hyprland runs on it next to Cinnamon's X11 session.
 {
   lib,
   pkgs,
   variables,
   ...
-}: {
+}: let
+  # Cinnamon only: the session wrapper exports Arabic while Hyprland keeps
+  # the fleet's default en_US locale. Keeping the wrapper's basename matching
+  # the real session binary preserves sessions.nix's XDG_CURRENT_DESKTOP case.
+  cinnamonArabic = pkgs.writeShellScriptBin "cinnamon-session-cinnamon" ''
+    export LANG=ar_SA.UTF-8
+    export LANGUAGE=ar_SA:en_US
+    exec ${pkgs.cinnamon}/bin/cinnamon-session-cinnamon "$@"
+  '';
+in {
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
-    ../../modules/desktop/fonts.nix
-    ../../modules/desktop/pipewire.nix
-    ../../modules/desktop/printing.nix
-    ../../modules/desktop/flatpak.nix
-    ../../modules/desktop/artcraft.nix
-    ../../modules/desktop/localsend.nix
+    ../../modules/desktop
   ];
 
   # Kaby Lake iGPU (HD 630, Gen9.5): modesetting + mesa, and iHD for VA-API so
@@ -29,49 +34,60 @@
   services.xserver = {
     enable = true;
     videoDrivers = ["modesetting"];
-    displayManager.lightdm.enable = true;
     xkb = {
       layout = variables.keyboardLayout or "us";
       options = variables.keyboardOptions or "";
     };
   };
 
-  # Moved out of xserver in 27.05.
-  services.desktopManager.cinnamon.enable = true;
-
-  # Arabic desktop, same as oldpc: menus, dates and numbers come up in Arabic
-  # with English as the fallback. The Arabic faces (kacst sans, Amiri Naskh,
-  # Scheherazade) come from modules/desktop/fonts.nix, imported above.
-  i18n.defaultLocale = "ar_SA.UTF-8";
+  # Arabic desktop for Cinnamon only: menus, dates and numbers come up in
+  # Arabic with English as the gettext fallback, while Hyprland stays on the
+  # fleet's en_US locale. ar_SA is still generated into the locale archive; the
+  # Cinnamon session entries below export LANG/LANGUAGE for that session alone.
+  # The Arabic faces (kacst sans, Amiri Naskh, Scheherazade) come from
+  # modules/desktop/fonts.nix, imported above.
   i18n.supportedLocales = [
     "ar_SA.UTF-8/UTF-8"
     "en_US.UTF-8/UTF-8"
     "C.UTF-8/UTF-8"
   ];
 
-  # LightDM starts the session from systemd's empty environment, so it never
-  # reads /etc/locale.conf and Cinnamon would come up English while the console
-  # is Arabic. Export the locale in the session script instead.
-  services.xserver.displayManager.sessionCommands = ''
-    export LANG=ar_SA.UTF-8
-    export LANGUAGE=ar_SA:en_US
-  '';
+  # Override the shared sessions.nix entries so only the two Cinnamon sessions
+  # run through the Arabic wrapper; Hyprland keeps its normal desktop entry.
+  environment.etc = {
+    "wayland-sessions/cinnamon.desktop".text = lib.mkForce ''
+      [Desktop Entry]
+      Name=Cinnamon on Wayland (Experimental)
+      Comment=Cinnamon desktop environment on Wayland
+      Exec=${cinnamonArabic}/bin/cinnamon-session-cinnamon --wayland
+      Type=Application
+      DesktopNames=X-Cinnamon
+      Keywords=desktop;cinnamon;wayland;
+    '';
 
-  # Only what "basics" means for this machine; the Mint app suite is clutter.
-  services.cinnamon.apps.enable = false;
+    "xsessions/cinnamon.desktop".text = lib.mkForce ''
+      [Desktop Entry]
+      Name=Cinnamon
+      Comment=Cinnamon desktop environment on X11
+      Exec=${cinnamonArabic}/bin/cinnamon-session-cinnamon
+      Type=Application
+      DesktopNames=X-Cinnamon
+      Keywords=desktop;cinnamon;x11;
+    '';
+  };
 
   services.gvfs.enable = true;
   services.udisks2.enable = true;
   services.upower.enable = true;
 
   environment.systemPackages = with pkgs; [
-    chromium # the only browser, same as oldpc
+    chromium # fallback browser; zen-beta comes from the home stack
     gnome-terminal
     xed-editor # simple text editor (Linux Mint Xed, not Intel XED)
     evince # PDF viewer (documents / print preview)
     file-roller
     gnome-calculator
-    vlc # media player, own the video handlers below
+    vlc # media player
     htop
     btop
 
@@ -97,39 +113,9 @@
     hplipWithPlugin
   ];
 
-  # Word and presentation files open in the ArtCraft apps, which this host
-  # installs from the suite's flatpak remote (modules/desktop/artcraft.nix), so
-  # the native wordcraft/deckcraft are not duplicated here. Everything else
-  # goes to Chromium, video to VLC.
-  xdg.mime.defaultApplications = {
-    "text/html" = ["chromium.desktop"];
-    "application/xhtml+xml" = ["chromium.desktop"];
-    "x-scheme-handler/http" = ["chromium.desktop"];
-    "x-scheme-handler/https" = ["chromium.desktop"];
-    "x-scheme-handler/about" = ["chromium.desktop"];
-    "x-scheme-handler/unknown" = ["chromium.desktop"];
-
-    "application/msword" = ["ai.storyteller.wordcraft.desktop"];
-    "application/rtf" = ["ai.storyteller.wordcraft.desktop"];
-    "text/rtf" = ["ai.storyteller.wordcraft.desktop"];
-    "application/vnd.oasis.opendocument.text" = ["ai.storyteller.wordcraft.desktop"];
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
-      "ai.storyteller.wordcraft.desktop"
-    ];
-
-    "application/vnd.oasis.opendocument.presentation" = ["ai.storyteller.deckcraft.desktop"];
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
-      "ai.storyteller.deckcraft.desktop"
-    ];
-
-    "video/mp4" = ["vlc.desktop"];
-    "video/x-matroska" = ["vlc.desktop"];
-    "video/webm" = ["vlc.desktop"];
-    "video/x-msvideo" = ["vlc.desktop"];
-    "video/mpeg" = ["vlc.desktop"];
-  };
-
-  environment.sessionVariables.BROWSER = "chromium";
+  # Browser defaults and document handlers come from modules/home/apps/xdg.nix
+  # now that the home stack is imported here, same as the laptops. The local
+  # chromium/ArtCraft/VLC overrides are gone for the same reason.
 
   # Admin path from the laptops, same keys grandpa carries.
   users.users.${variables.username}.openssh.authorizedKeys.keys = [

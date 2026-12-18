@@ -64,8 +64,8 @@ in {
   '';
 
   environment.systemPackages = with pkgs;
-    # oldpc's only uplink is the USB Wi-Fi dongle, so it gets the panel applet
-    # too: without it the first join means typing nmcli into a terminal.
+  # oldpc's only uplink is the USB Wi-Fi dongle, so it gets the panel applet
+  # too: without it the first join means typing nmcli into a terminal.
     lib.optionals (laptop || host == "oldpc") [networkmanagerapplet]
     ++ lib.optionals wifiHost [iw];
 }

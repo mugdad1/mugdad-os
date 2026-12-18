@@ -82,13 +82,23 @@ in {
 
   environment.systemPackages = with pkgs; [
     chromium # default browser; Zen is installed via home-manager as an alternative
-    gnome-terminal
     xed-editor # simple text editor (Linux Mint Xed, not Intel XED)
     evince # PDF viewer (documents / print preview)
     file-roller
     gnome-calculator
     vlc # media player, owns the audio/video handlers below
     pavucontrol # GUI sound settings (Waybar's right-click target)
+
+    # The script dependencies that used to arrive with modules/home/apps/gui.nix,
+    # without pulling in GIMP/OBS/kdenlive etc.
+    grim
+    slurp
+    maim
+    slop
+    xclip
+    wlsunset # toggle-nightlight.sh
+    freetube # web-search.sh's YouTube option
+
     htop
     btop
 

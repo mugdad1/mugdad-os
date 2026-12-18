@@ -4,6 +4,13 @@ set -euo pipefail
 wallpaper_path="$HOME/Pictures/wallpapers"
 wallpapers_folder="$HOME/Pictures/wallpapers/others"
 
+mkdir -p "$wallpaper_path"
+
+if [[ ! -d "$wallpapers_folder" ]]; then
+    echo "no wallpapers in $wallpapers_folder" >&2
+    exit 1
+fi
+
 if ! command -v fd > /dev/null 2>&1 || ! fd -L --base-directory "$wallpapers_folder" -d 1 -t f -q; then
     echo "no wallpapers in $wallpapers_folder" >&2
     exit 1

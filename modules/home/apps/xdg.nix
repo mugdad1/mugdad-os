@@ -104,15 +104,6 @@ in {
 
   home.packages = with pkgs; [waypaper];
 
-  home.file."Pictures/wallpapers/others".source = pkgs.symlinkJoin {
-    name = "wallpapers-others";
-    paths = [
-      ../../../assets/wallpapers/otherWallpaper/gruvbox
-      ../../../assets/wallpapers/otherWallpaper/nixos
-      ../../../assets/wallpapers/otherWallpaper/thinkpad
-    ];
-  };
-
   xdg.configFile."waypaper/config.ini".text = ''
     [Settings]
     language = en

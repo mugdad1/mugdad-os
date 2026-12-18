@@ -18,5 +18,12 @@ case "$ENGINE" in
     "SearXNG") xdg-open "http://100.92.132.38:8888/search?q=$ENCODED" ;;
     "DuckDuckGo") xdg-open "https://duckduckgo.com/?q=$ENCODED" ;;
     "NixOS Packages") xdg-open "https://search.nixos.org/packages?query=$ENCODED" ;;
-    "FreeTube") freetube "https://www.youtube.com/results?search_query=$ENCODED" & ;;
+    "FreeTube")
+        # FreeTube lives in modules/home/apps/gui.nix, which lean hosts skip.
+        if command -v freetube > /dev/null 2>&1; then
+            freetube "https://www.youtube.com/results?search_query=$ENCODED" &
+        else
+            xdg-open "https://www.youtube.com/results?search_query=$ENCODED"
+        fi
+        ;;
 esac

@@ -14,9 +14,9 @@
   launcher = "rofi";
 
   # Name the home modules instead of importing the whole tree: the gruvbox
-  # desktop, Hyprland/waybar/rofi/swaync, the fish setup, git and Zen (install
-  # only; Chromium remains the default). VSCodium, Minecraft and the rest of
-  # modules/home/apps stay off tower.
+  # desktop, Hyprland/waybar/rofi/swaync, wallpaper assets, the fish setup, git
+  # and Zen (install only; Chromium remains the default). VSCodium, Minecraft
+  # and the rest of modules/home/apps stay off tower.
   homeModules = [
     ../../modules/home/desktop/variables.nix
     ../../modules/home/desktop/theme.nix
@@ -26,6 +26,7 @@
     ../../modules/home/desktop/waybar
     ../../modules/home/desktop/rofi/rofi.nix
     ../../modules/home/desktop/swaync/swaync.nix
+    ../../modules/home/desktop/wallpapers.nix
     ../../modules/home/terminal/fish.nix
     ../../modules/home/terminal/shell.nix
     ../../modules/home/terminal/cli.nix

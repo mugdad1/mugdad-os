@@ -81,13 +81,13 @@ in {
   services.upower.enable = true;
 
   environment.systemPackages = with pkgs; [
-    chromium # fallback browser; zen-beta comes from the home stack
+    chromium # the only browser, same as oldpc
     gnome-terminal
     xed-editor # simple text editor (Linux Mint Xed, not Intel XED)
     evince # PDF viewer (documents / print preview)
     file-roller
     gnome-calculator
-    vlc # media player
+    vlc # media player, owns the video handlers below
     htop
     btop
 
@@ -113,9 +113,38 @@ in {
     hplipWithPlugin
   ];
 
-  # Browser defaults and document handlers come from modules/home/apps/xdg.nix
-  # now that the home stack is imported here, same as the laptops. The local
-  # chromium/ArtCraft/VLC overrides are gone for the same reason.
+  # modules/home/apps/xdg.nix is not imported on this host, so the web and
+  # document handling stays local: Chromium for HTML, the ArtCraft flatpaks for
+  # Word/PowerPoint files, and VLC for video.
+  xdg.mime.defaultApplications = {
+    "text/html" = ["chromium.desktop"];
+    "application/xhtml+xml" = ["chromium.desktop"];
+    "x-scheme-handler/http" = ["chromium.desktop"];
+    "x-scheme-handler/https" = ["chromium.desktop"];
+    "x-scheme-handler/about" = ["chromium.desktop"];
+    "x-scheme-handler/unknown" = ["chromium.desktop"];
+
+    "application/msword" = ["ai.storyteller.wordcraft.desktop"];
+    "application/rtf" = ["ai.storyteller.wordcraft.desktop"];
+    "text/rtf" = ["ai.storyteller.wordcraft.desktop"];
+    "application/vnd.oasis.opendocument.text" = ["ai.storyteller.wordcraft.desktop"];
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
+      "ai.storyteller.wordcraft.desktop"
+    ];
+
+    "application/vnd.oasis.opendocument.presentation" = ["ai.storyteller.deckcraft.desktop"];
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
+      "ai.storyteller.deckcraft.desktop"
+    ];
+
+    "video/mp4" = ["vlc.desktop"];
+    "video/x-matroska" = ["vlc.desktop"];
+    "video/webm" = ["vlc.desktop"];
+    "video/x-msvideo" = ["vlc.desktop"];
+    "video/mpeg" = ["vlc.desktop"];
+  };
+
+  environment.sessionVariables.BROWSER = "chromium";
 
   # Admin path from the laptops, same keys grandpa carries.
   users.users.${variables.username}.openssh.authorizedKeys.keys = [

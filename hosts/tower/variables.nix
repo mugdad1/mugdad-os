@@ -6,12 +6,32 @@
   gitUser = "mugdad1";
   gitEmail = "mugdad02@tutamail.com";
 
-  # Same desktop stack as the laptops: modules/core/user.nix imports the whole
-  # modules/home tree only when `browser` exists. Keep these three in step with
-  # apps/xdg.nix.
-  browser = "zen-beta";
+  # Hyprland's keybinds and the Cinnamon custom bindings read these. Chromium
+  # is the browser installed at the system level, so Super+B opens what is
+  # actually on the box; the app suite stays off this host.
+  browser = "chromium";
   terminal = "alacritty";
   launcher = "rofi";
+
+  # Name the home modules instead of importing the whole tree: the gruvbox
+  # desktop, Hyprland/waybar/rofi/swaync, the fish setup and git. Zen, vscodium,
+  # minecraft and the rest of modules/home/apps stay off tower.
+  homeModules = [
+    ../../modules/home/desktop/variables.nix
+    ../../modules/home/desktop/theme.nix
+    ../../modules/home/desktop/osd.nix
+    ../../modules/home/desktop/cinnamon.nix
+    ../../modules/home/desktop/hyprland
+    ../../modules/home/desktop/waybar
+    ../../modules/home/desktop/rofi/rofi.nix
+    ../../modules/home/desktop/swaync/swaync.nix
+    ../../modules/home/terminal/fish.nix
+    ../../modules/home/terminal/shell.nix
+    ../../modules/home/terminal/cli.nix
+    ../../modules/home/terminal/alacritty.nix
+    ../../modules/home/apps/git.nix
+    ../../scripts/default.nix
+  ];
 
   keyboardLayout = "us,ara";
   keyboardOptions = "grp:alt_shift_toggle";

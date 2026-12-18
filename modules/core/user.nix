@@ -1,6 +1,5 @@
 {
   pkgs,
-  lib,
   inputs,
   username,
   host,
@@ -21,12 +20,16 @@ in {
     useGlobalPkgs = true;
     extraSpecialArgs = {inherit inputs username host variables;};
     users.${username} = {
-      # The desktop home stack requires variables.browser/terminal/launcher, so
-      # headless hosts do not declare them. They still get the git config:
-      # importing the whole home tree here would drag in the desktop stack.
+      # A host can name the exact home modules it wants (`variables.homeModules`)
+      # when the full tree is too much. Otherwise the full desktop stack needs
+      # variables.browser/terminal/launcher, and headless hosts get git + fish.
       imports =
-        (lib.optionals (variables ? browser) [../home])
-        ++ (lib.optionals (!(variables ? browser)) ([../home/apps/git.nix] ++ fishSetup));
+        variables.homeModules
+        or (
+          if variables ? browser
+          then [../home]
+          else [../home/apps/git.nix] ++ fishSetup
+        );
       home.username = username;
       home.homeDirectory = "/home/${username}";
       home.stateVersion = "26.05";

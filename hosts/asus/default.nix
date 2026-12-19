@@ -22,6 +22,7 @@
     ../../modules/core
     ./packages.nix
     ./minecraft.nix
+    ./geyser.nix
     ./router-reboot.nix
     ./forgejo.nix
     ./gitea-mirror.nix

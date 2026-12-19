@@ -2,7 +2,7 @@
 # no discrete GPU. Imports modules/core plus host-local siblings; never
 # modules/desktop.
 #
-# This is the always-on web box: Seafile, SearXNG, web-project and the
+# This is the always-on web box: Seafile, SearXNG, study, web-project and the
 # nginx index. Forgejo, gitea-mirror and Invidious left for asus on 2026-12-15
 # (they are the random-I/O services; asus has the fleet's only SSD). Wired
 # 1 GbE, ~5 GiB free RAM, and the data disk is now a 1 TB Seagate — but the
@@ -26,6 +26,7 @@
     # the random-I/O services, and asus is the fleet's only SSD.
     ./searxng.nix
     ./seafile.nix
+    ./study.nix
     ./web-project.nix
     ./backup.nix
   ];

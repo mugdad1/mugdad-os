@@ -26,6 +26,13 @@
   # name · host · port · what it is.
   services = [
     {
+      name = "study";
+      host = "grandpa";
+      port = "8091";
+      desc = "the study PWA — chapters, glossary, day entries";
+      first = true;
+    }
+    {
       name = "seafile";
       host = "grandpa";
       port = "8090";

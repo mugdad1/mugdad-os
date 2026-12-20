@@ -25,7 +25,6 @@
   sources = [
     "/srv/backup/server/seafile/data" # Seafile libraries (MySQL is dumped separately)
     "/srv/backup/server/asus" # pulled: forgejo, gitea-mirror, /etc/invidious
-    "/srv/web-project" # team site code + .smtp-pass
     "/etc/seafile" # seafile.env holds the MariaDB and admin passwords
     "/etc/machine-id"
     "/etc/ssh"
@@ -68,13 +67,6 @@
     NEW="$DEST/$STAMP"
     mkdir -p "$NEW/dump"
     RC=0
-
-    # web_project — the only copy of the team site's users, teams and tasks.
-    if ! mariadb-dump --single-transaction --routines --triggers web_project \
-      > "$NEW/dump/web-project.sql"; then
-      echo "backup: web_project dump failed" >&2
-      RC=1
-    fi
 
     # Seafile — three databases live in the db container.
     if docker inspect -f '{{.State.Running}}' seafile-mysql 2> /dev/null | grep -q true; then

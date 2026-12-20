@@ -2,7 +2,7 @@
 # no discrete GPU. Imports modules/core plus host-local siblings; never
 # modules/desktop.
 #
-# This is the always-on web box: Seafile, SearXNG, study, web-project and the
+# This is the always-on web box: Seafile, SearXNG, study and the
 # nginx index. Forgejo, gitea-mirror and Invidious left for asus on 2026-12-15
 # (they are the random-I/O services; asus has the fleet's only SSD). Wired
 # 1 GbE, ~5 GiB free RAM, and the data disk is now a 1 TB Seagate — but the
@@ -27,7 +27,6 @@
     ./searxng.nix
     ./seafile.nix
     ./study.nix
-    ./web-project.nix
     ./backup.nix
   ];
 
@@ -55,8 +54,7 @@
   # contention and not slow software.
   systemd.services.docker.after = ["mysql.service"];
   systemd.services.home-manager-mugdad.after = ["docker.service"];
-  systemd.services.phpfpm-web.after = ["home-manager-mugdad.service"];
-  systemd.services.tailscaled.after = ["phpfpm-web.service"];
+  systemd.services.tailscaled.after = ["home-manager-mugdad.service"];
 
   # This box's firmware is booting in LEGACY/CSM mode: the 2026-12-09 installer
   # ISO came up with no /sys/firmware/efi and `efibootmgr` reporting "EFI

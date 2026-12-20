@@ -69,7 +69,7 @@
   services.httpd = {
     enable = true;
     adminAddr = "mugdad02@tutamail.com";
-    extraModules = ["proxy_fcgi"];
+    extraModules = ["proxy_fcgi" "headers"];
     virtualHosts.web-project = {
       listen = [
         {
@@ -82,6 +82,34 @@
       documentRoot = "/srv/web-project/php";
       locations."/".index = "index.php";
       extraConfig = ''
+        # AllowOverride is None here, so .htaccess files in the repo are not
+        # read. Apply the same protections in the server config: no directory
+        # listings, no access to storage/, schema.sql, dotfiles, markdown or
+        # log files.
+        <Directory "/srv/web-project/php">
+          Options -Indexes +FollowSymLinks
+          AllowOverride None
+          Require all granted
+        </Directory>
+
+        <Directory "/srv/web-project/php/storage">
+          Require all denied
+        </Directory>
+
+        <FilesMatch "(?i)(^\.|\.(md|sql|log)$)">
+          Require all denied
+        </FilesMatch>
+
+        # Basic response hardening. Inline styles/scripts are still allowed
+        # because the pages use a few inline style attributes and one theme
+        # bootstrap script.
+        Header always unset X-Powered-By
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set X-Frame-Options "SAMEORIGIN"
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+
         # Apache normally hides the Authorization header from CGI/FastCGI.
         # Re-expose it so admin.php can read it as HTTP_AUTHORIZATION and
         # validate the Basic Auth username/password against the database.

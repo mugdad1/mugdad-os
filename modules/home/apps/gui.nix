@@ -62,7 +62,6 @@
     ## GNOME apps (PDF viewer, archive manager)
     evince
     file-roller
-    dbeaver-bin
     ## File manager
     nemo-with-extensions
     nemo-fileroller

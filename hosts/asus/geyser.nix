@@ -3,7 +3,18 @@
 # `transport: both` accepts NetherNet (Bedrock 26.60+; 19132 TCP signaling,
 # 19133 UDP game traffic) and legacy RakNet (19132 UDP) so phones on either
 # client version can connect. Geyser refuses to share one UDP port between
-# them. No HTTPS is configured; built-in signaling stays plain HTTP.
+# them. Built-in signaling uses HTTPS with the Let's Encrypt certificate for
+# asus.tailbc99bb.ts.net (Bedrock clients probe HTTPS first and require the
+# server name to match; plain HTTP is rejected when a certificate is set).
+#
+# Bedrock 26.71 clients without a Microsoft account (e.g. cracked APKs) refuse
+# direct "Add Server" joins: they GET /v1/join, then stop without posting an
+# SDP offer. LAN Games joins (UDP 7551 discovery, UDP 19134 WebRTC) do work on
+# those clients, so this service runs a locally built jar with LAN discovery
+# added back (see geyserLanJar below). Tailscale does not carry LAN broadcast
+# discovery, so geyser-lan-relay.service (below) forwards Geyser's discovery
+# replies unicast to each online Tailscale peer, letting remote phones see
+# and join the server from Friends > LAN Games over the tailnet.
 #
 # The Java server is online-mode=false with offline profiles, so Geyser's java
 # auth-type is `offline` too. Bedrock login validation is disabled as well so
@@ -17,38 +28,22 @@
   geyserBuild = "1344";
   dataDir = "/var/lib/geyser";
 
-  geyserJar = pkgs.fetchurl {
-    name = "geyser-standalone-${geyserVersion}.jar";
-    url = "https://download.geysermc.org/v2/projects/geyser/versions/${geyserVersion}/builds/${geyserBuild}/downloads/standalone";
-    hash = "sha256-LeclgGr1MSTphHRY3XCtnV/qkbZ2ezZafaKonuiRuxM=";
-  };
+  # Locally built jar, upstream 2.12.2-b1344 (git-master-6445847) plus:
+  # - NetherNet LAN discovery (UDP 7551 queries answered, game WebRTC on
+  #   UDP 19134) via Cloudburst Network PR115 classes and a patched
+  #   NetherNetServer; upstream 1344 does not start LAN discovery.
+  # - PongData.Builder default onlineAuth flipped to false. Upstream sets
+  #   onlineAuth=true and only derives selfSignedAuth from
+  #   validate-bedrock-login; offline/cracked clients read onlineAuth=true
+  #   as "Xbox Live auth required" and abort before posting their SDP
+  #   offer ("Something went wrong"), even with validation disabled.
+  # The jar already sits in dataDir on asus (state persists across
+  # generations). TODO: build it from source in Nix instead of shipping a
+  # prebuilt jar in state.
+  geyserLanJar = "${dataDir}/geyser-standalone-${geyserVersion}-lan.jar";
 
-  # Geyser 2.12.2 builds its NetherNet HTTP status with PongData.Builder's
-  # default onlineAuth=true and only sets selfSignedAuth from
-  # validate-bedrock-login. Offline/cracked clients read onlineAuth=true as
-  # "Xbox Live auth required" and abort before posting their SDP offer
-  # ("Something went wrong"), even with validate-bedrock-login disabled.
-  # Flip that default boolean to false in the class until Geyser exposes it.
-  geyserJarPatched = pkgs.runCommand "geyser-standalone-${geyserVersion}-patched.jar" {
-    nativeBuildInputs = [pkgs.python3];
-  } ''
-    python3 - ${geyserJar} "$out" <<'PY'
-    import sys, zipfile
-
-    src, dst = sys.argv[1], sys.argv[2]
-    target = "org/cloudburstmc/netty/channel/nethernet/signaling/PongData$Builder.class"
-    # iconst_1 -> iconst_0 for the default onlineAuth field in <init>.
-    old = bytes.fromhex("2a04b500362a03b50039")
-    new = bytes.fromhex("2a03b500362a03b50039")
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w") as zout:
-        for info in zin.infolist():
-            data = zin.read(info.filename)
-            if info.filename == target:
-                assert data.count(old) == 1, "unexpected PongData.Builder bytecode"
-                data = data.replace(old, new)
-            zout.writestr(info, data)
-    PY
-  '';
+  # Forwards LAN discovery replies to Tailscale peers; see the script header.
+  relayScript = pkgs.writeText "geyser-lan-relay.py" (builtins.readFile ./geyser-lan-relay.py);
 
   # Geyser fills in the rest of the config with defaults on first start.
   # `stun-discovery: false` keeps it from advertising a WAN address; it
@@ -63,6 +58,10 @@
       signaling:
         mode: builtin
         stun-discovery: false
+        builtin:
+          https:
+            certificate: /var/lib/geyser/tls.crt
+            private-key: /var/lib/geyser/tls.key
     java:
       address: 127.0.0.1
       port: 25565
@@ -75,9 +74,10 @@
 in {
   # Same firewall scope as the Java port in minecraft.nix (LAN + tailnet;
   # there is no router forward). 19132 TCP is signaling; 19132 UDP is
-  # RakNet, 19133 UDP is NetherNet gameplay.
+  # RakNet, 19133 UDP is NetherNet gameplay, 7551 UDP is LAN discovery
+  # queries, 19134 UDP is LAN-discovery NetherNet gameplay.
   networking.firewall.allowedTCPPorts = [19132];
-  networking.firewall.allowedUDPPorts = [19132 19133];
+  networking.firewall.allowedUDPPorts = [19132 19133 7551 19134];
 
   users.users.geyser = {
     isSystemUser = true;
@@ -104,10 +104,29 @@ in {
       WorkingDirectory = dataDir;
       ExecStartPre = "${pkgs.coreutils}/bin/install -m 0644 ${configFile} config.yml";
       # jdk25 is already in the system closure for the Forge server.
-      ExecStart = "${pkgs.jdk25}/bin/java -Xms256M -Xmx512M -jar ${geyserJarPatched} --nogui";
+      # LAN discovery defaults on in the lan jar; pass it explicitly anyway.
+      ExecStart = "${pkgs.jdk25}/bin/java -DgeyserLanDiscovery=true -Xms256M -Xmx512M -jar ${geyserLanJar} --nogui";
       Restart = "always";
       RestartSec = 10;
       TimeoutStopSec = 30;
+    };
+  };
+
+  # Asks Geyser's LAN discovery socket for a fresh signed reply every cycle
+  # and forwards it verbatim to each online Tailscale peer at UDP 7551, so
+  # remote Bedrock phones see this server under Friends > LAN Games despite
+  # Tailscale not carrying broadcast discovery. Runs as root so it can query
+  # the local tailscaled status; it only sends UDP and prints logs.
+  systemd.services.geyser-lan-relay = {
+    description = "Forward Geyser LAN discovery replies to Tailscale peers (UDP 7551)";
+    wantedBy = ["multi-user.target"];
+    wants = ["geyser.service"];
+    after = ["geyser.service" "network-online.target"];
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${pkgs.python3}/bin/python3 ${relayScript}";
+      Restart = "always";
+      RestartSec = 10;
     };
   };
 }

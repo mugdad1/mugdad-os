@@ -46,6 +46,21 @@
       note = "lan + tailnet";
     }
     {
+      name = "immich";
+      host = "asus";
+      port = "2283";
+      desc = "photo backup — phone app + web ui, library on /srv/storage";
+      note = "tailnet only";
+    }
+    {
+      name = "jitsi meet";
+      host = "asus";
+      port = "443";
+      desc = "voice/video rooms — open a room link, e.g. /minecraftcrew";
+      url = "https://asus.tailbc99bb.ts.net/";
+      note = "tailnet only";
+    }
+    {
       name = "forgejo";
       host = "asus";
       port = "3000";
@@ -111,7 +126,7 @@ in ''
   ${tables}
   <hr>
   <p class="m"><b>seafile-client</b> &mdash; a systemd daemon, not a web service: it keeps the Seafile library two-way synced into <b>~/seafile</b>. Check it with <b>systemctl status seafile-client</b>.</p>
-  <p class="m"><b>minecraft</b> &mdash; asus (<b>100.92.54.61:25565</b>): Forge 26.3 / 66.1.9, 10 slots, vanilla survival. TCP, not a web page, so it has no row above.</p>
+  <p class="m"><b>minecraft</b> &mdash; asus (<b>100.92.54.61:25565</b>): Forge 26.3 / 66.1.9, 10 slots, vanilla survival. TCP, not a web page, so it has no row above. Bedrock phones join via Geyser &mdash; Friends &gt; LAN Games (relay over the tailnet).</p>
   <p class="m">tailscaled runs as a system service (systemd, <b>tailscaled.service</b>), no web ui.</p>
   <hr>
   <p class="m">blocky is dns on <b>0.0.0.0:53</b> on grandpa and asus — bound on every interface so loopback and the tailnet both answer; the firewall, not the bind, is what keeps the LAN out. Never web-published.</p>

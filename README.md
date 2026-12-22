@@ -14,7 +14,7 @@ All four deploy from `main`.
 | --- | --- | --- |
 | `victus` | Daily laptop — Cinnamon + Hyprland, home-manager, Intel iGPU + RTX 3050 | HP Victus 15, i5-12500H |
 | `t480s` | Second laptop — Cinnamon + Hyprland, home-manager, Intel iGPU only | ThinkPad T480s |
-| `asus` | Headless server — Minecraft Forge 26.3, Forgejo, gitea-mirror, Invidious, blocky, router reboot timer | ASUS X509, i3-8xxxU |
+| `asus` | Headless server — Minecraft Forge 26.3 + Geyser/relay, Immich, Jitsi, Forgejo, gitea-mirror, Invidious, blocky, router reboot timer | ASUS X509, i3-8xxxU |
 | `grandpa` | Headless server — Seafile, SearXNG, study, nginx, blocky, Docker | Custom i3-2120 |
 
 `grandpa` imports `modules/core` only: no desktop, no home-manager. Its

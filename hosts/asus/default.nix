@@ -2,7 +2,8 @@
 # card and the 512 GB SK hynix SATA SSD, nothing else. No screen, no keyboard,
 # and **no battery pack** — the EC still exposes BAT0 with `present=1`, but it
 # reports 0 energy and no capacity, so there is nothing to charge-limit.
-# No second disk is fitted; the /srv/storage mount below is a reserved slot.
+# Second disk fitted 2026-12-22 (Toshiba 500 GB): /srv/storage below, was a
+# reserved slot until then. It holds Immich's photo library (immich.nix).
 #
 # As of 2026-12-15 this host runs the Minecraft server plus the services that
 # are pure random I/O: Forgejo, gitea-mirror and Invidious. They were grandpa's
@@ -27,6 +28,8 @@
     ./forgejo.nix
     ./gitea-mirror.nix
     ./invidious.nix
+    ./immich.nix
+    ./jitsi.nix
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";

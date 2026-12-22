@@ -101,6 +101,27 @@
       RC=1
     fi
 
+    # Immich (2026-12-22): photos live on asus's second disk
+    # (/srv/storage/immich), the database on its SSD (/etc/immich/postgres).
+    # Files are pulled as-is (uploads are immutable once written); the
+    # database gets a logical dump, never a live tar of pgdata.
+    mkdir -p "$ASUS_MIRROR/srv-storage"
+    if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
+      asus.tailbc99bb.ts.net 'sudo tar -C /srv/storage -cf - immich' \
+      | tar -C "$ASUS_MIRROR/srv-storage" -xpf -; then
+      echo "backup: immich photos pull from asus failed (snapshot is stale)" >&2
+      RC=1
+    fi
+    if sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
+      asus.tailbc99bb.ts.net 'sudo docker exec immich_postgres pg_dump -U postgres immich' \
+      > "$NEW/dump/immich.sql.tmp" 2> /dev/null && [ -s "$NEW/dump/immich.sql.tmp" ]; then
+      mv "$NEW/dump/immich.sql.tmp" "$NEW/dump/immich.sql"
+    else
+      rm -f "$NEW/dump/immich.sql.tmp"
+      echo "backup: immich.sql dump from asus failed" >&2
+      RC=1
+    fi
+
     # Forgejo — .backup, never cp: a copy of a live SQLite file can be torn.
     if [ -f "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db" ]; then
       if ! sqlite3 "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db" \

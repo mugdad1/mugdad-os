@@ -29,10 +29,8 @@
     ./forgejo.nix
     ./gitea-mirror.nix
     ./invidious.nix
-    # Immich + Jitsi intentionally NOT imported (stopped 2026-12-23):
-    # asus is to focus on Minecraft performance first. Their modules
-    # (immich.nix, jitsi.nix) and on-disk state (/etc/immich, /etc/jitsi,
-    # photos on /srv/storage) are kept for a later re-enable.
+    # Immich + Jitsi removed 2026-12-23 (row 371): Immich deleted forever,
+    # Jitsi moved to grandpa (jitsi.nix there). asus focuses on Minecraft.
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";

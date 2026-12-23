@@ -67,5 +67,13 @@
     443
     8080
   ];
-  networking.firewall.interfaces."tailscale0".allowedUDPPorts = [10000];
+  # The bridge runs in host networking (see the clone edits documented at
+  # the top of this file), so its media socket binds every host interface;
+  # the tailnet bind in compose is gone with the publish block. The router
+  # NATs the WAN side, so this is LAN + tailnet reachability in practice.
+  networking.firewall.allowedUDPPorts = [10000];
+  # The jitsi bridge network: web proxies colibri-ws to the host-bound JVB
+  # REST port through the gateway IP, which arrives on this interface.
+  # Name is the docker network's bridge (stable while the network exists).
+  networking.firewall.trustedInterfaces = ["br-c2d5cba3d0ec"];
 }

@@ -125,7 +125,10 @@
         sys.exit(1)
     s.sendall(packet(2, 2, command))
     _, _, body = recv_packet(s)
-    print(f"night-vision: {body!r}")
+    # Players who already hold the infinite effect refuse a re-give
+    # ("immune ... or has something stronger") — expected, stay quiet.
+    if "Unable to apply" not in body:
+        print(f"night-vision: {body!r}")
     s.close()
   '';
 

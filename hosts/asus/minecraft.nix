@@ -83,6 +83,52 @@
     fi
   '';
 
+  # Night Vision always (2026-12-23, his "make at allways"): the effect is
+  # infinite, but @a only covers players online right now — joiners and
+  # deaths (which clear effects) would lose it. A minutely timer reapplies
+  # it over RCON, so everyone gets it within a minute. Runs as root so it
+  # can read the 0600 password file; a down server is not a failure.
+  nightVisionScript = pkgs.writeText "minecraft-night-vision.py" ''
+    import socket, struct, sys, pathlib
+
+    command = "effect give @a minecraft:night_vision infinite 0 true"
+    password = pathlib.Path("/var/lib/minecraft/rcon.password").read_text().strip()
+
+    def packet(rid, ptype, body):
+        payload = struct.pack("<ii", rid, ptype) + body.encode() + b"\x00\x00"
+        return struct.pack("<i", len(payload)) + payload
+
+    def recv_packet(sock):
+        raw = sock.recv(4)
+        if len(raw) < 4:
+            raise RuntimeError("connection closed")
+        (size,) = struct.unpack("<i", raw)
+        data = b""
+        while len(data) < size:
+            chunk = sock.recv(size - len(data))
+            if not chunk:
+                break
+            data += chunk
+        rid, ptype = struct.unpack_from("<ii", data, 0)
+        body = data[8:].rstrip(b"\x00").decode("utf-8", "replace")
+        return rid, ptype, body
+
+    try:
+        s = socket.create_connection(("127.0.0.1", 25575), timeout=10)
+    except OSError as e:
+        print(f"night-vision: server unreachable ({e}), skipping")
+        sys.exit(0)
+    s.sendall(packet(1, 3, password))
+    rid, _, _ = recv_packet(s)
+    if rid == -1:
+        print("night-vision: RCON auth failed")
+        sys.exit(1)
+    s.sendall(packet(2, 2, command))
+    _, _, body = recv_packet(s)
+    print(f"night-vision: {body!r}")
+    s.close()
+  '';
+
   installScript = pkgs.writeShellScript "minecraft-forge-install" ''
     set -eu
     cd ${dataDir}
@@ -146,6 +192,26 @@ in {
       Restart = "always";
       RestartSec = 10;
       TimeoutStopSec = 120;
+    };
+  };
+
+  systemd.services.minecraft-night-vision = {
+    description = "Keep Night Vision on all Minecraft players (RCON)";
+    after = ["minecraft-forge.service"];
+    wants = ["minecraft-forge.service"];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.python3}/bin/python3 ${nightVisionScript}";
+    };
+  };
+
+  systemd.timers.minecraft-night-vision = {
+    description = "Reapply Night Vision every minute";
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnCalendar = "minutely";
+      Persistent = false;
+      Unit = "minecraft-night-vision.service";
     };
   };
 }

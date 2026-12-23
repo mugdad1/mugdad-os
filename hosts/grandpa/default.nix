@@ -26,6 +26,7 @@
     # the random-I/O services, and asus is the fleet's only SSD.
     ./searxng.nix
     ./seafile.nix
+    ./jitsi.nix
     ./study.nix
     ./backup.nix
   ];

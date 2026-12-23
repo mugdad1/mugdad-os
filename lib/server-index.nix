@@ -46,18 +46,11 @@
       note = "lan + tailnet";
     }
     {
-      name = "immich";
-      host = "asus";
-      port = "2283";
-      desc = "photo backup — phone app + web ui, library on /srv/storage";
-      note = "tailnet only";
-    }
-    {
       name = "jitsi meet";
-      host = "asus";
+      host = "grandpa";
       port = "443";
       desc = "voice/video rooms — open a room link, e.g. /minecraftcrew";
-      url = "https://asus.tailbc99bb.ts.net/";
+      url = "https://grandpa.tailbc99bb.ts.net/";
       note = "tailnet only";
     }
     {

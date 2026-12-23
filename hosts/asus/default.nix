@@ -3,7 +3,8 @@
 # and **no battery pack** — the EC still exposes BAT0 with `present=1`, but it
 # reports 0 energy and no capacity, so there is nothing to charge-limit.
 # Second disk fitted 2026-12-22 (Toshiba 500 GB): /srv/storage below, was a
-# reserved slot until then. It holds Immich's photo library (immich.nix).
+# reserved slot until then. Immich's library sits there, but the service is
+# stopped (see imports below) so the box focuses on Minecraft.
 #
 # As of 2026-12-15 this host runs the Minecraft server plus the services that
 # are pure random I/O: Forgejo, gitea-mirror and Invidious. They were grandpa's
@@ -28,8 +29,10 @@
     ./forgejo.nix
     ./gitea-mirror.nix
     ./invidious.nix
-    ./immich.nix
-    ./jitsi.nix
+    # Immich + Jitsi intentionally NOT imported (stopped 2026-12-23):
+    # asus is to focus on Minecraft performance first. Their modules
+    # (immich.nix, jitsi.nix) and on-disk state (/etc/immich, /etc/jitsi,
+    # photos on /srv/storage) are kept for a later re-enable.
   ];
 
   boot.loader.efi.efiSysMountPoint = "/boot";
@@ -75,6 +78,12 @@
   # PostgreSQL volume live on the root SSD; data-root stays at the default
   # /var/lib/docker rather than grandpa's 1 TB data disk.
   virtualisation.docker.enable = true;
+
+  # No userland proxy: docker-proxy's UDP forwarding mangled Jitsi's ICE
+  # media (checks connected, then the agent terminated ~3 s later, every
+  # client, 2026-12-23). DNAT handles the TCP publishes the same way the
+  # proxy did for every other service here.
+  virtualisation.docker.daemon.settings.userland-proxy = false;
 
   # 8 GiB with no desktop: compressed swap protects the budget if a build
   # spikes, and the Minecraft JVM can use the rest of the RAM.

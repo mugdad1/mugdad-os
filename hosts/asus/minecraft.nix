@@ -47,6 +47,9 @@
     enable-command-block=false
     spawn-protection=0
     level-name=world
+    # ChunkScan Java 26.4 #1 village seed (websearch 2026-12-24): plains
+    # spawn with a village at spawn. Deleting the world regenerates this seed.
+    level-seed=-3361685360695458093
   '';
 
   # 8 GiB on this box; leave room for the OS, Docker-free page cache and the

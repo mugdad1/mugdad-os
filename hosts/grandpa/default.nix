@@ -132,7 +132,7 @@
         root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
         extraConfig = "index index.html;";
         locations."/cv/" = {
-          alias = "/home/mugdad/projects/cv/";
+          alias = "/srv/www/cv/";
           index = "index.html";
         };
       };

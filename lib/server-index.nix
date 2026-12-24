@@ -33,6 +33,13 @@
       first = true;
     }
     {
+      name = "cv";
+      host = "grandpa";
+      port = "80";
+      desc = "Mugdad's CV / portfolio site";
+      url = "http://100.92.132.38/cv/";
+    }
+    {
       name = "seafile";
       host = "grandpa";
       port = "8090";

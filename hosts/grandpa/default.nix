@@ -131,6 +131,10 @@
         default = true;
         root = pkgs.writeTextDir "index.html" (import ../../lib/server-index.nix {});
         extraConfig = "index index.html;";
+        locations."/cv/" = {
+          alias = "/home/mugdad/projects/cv/";
+          index = "index.html";
+        };
       };
       # seafile.lan resolves here (blocky); seahub itself stays bound to the
       # tailnet address on :8090, so nginx proxies to that address.

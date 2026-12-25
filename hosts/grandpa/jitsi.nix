@@ -17,7 +17,9 @@
 #     problem: the bridge binds UDP 10000 on the host interfaces
 #     directly and advertises the LAN + tailnet host candidates.
 #   - .env: PUBLIC_URL=https://grandpa.tailbc99bb.ts.net, HTTPS_PORT=443,
-#     HTTP_PORT=8080, ENABLE_LETSENCRYPT=0, CONFIG=/etc/jitsi/config,
+#     HTTP_PORT=8082 (web must NOT take 8080: the host-networked JVB
+#     binds host 8080 itself — 2026-12-25 BindException fix),
+#     ENABLE_LETSENCRYPT=0, CONFIG=/etc/jitsi/config,
 #     TZ=Asia/Riyadh, JITSI_IMAGE_VERSION=stable-11653,
 #     JVB_DISABLE_STUN=1, JVB_ADVERTISE_PRIVATE_CANDIDATES=true,
 #     JICOFO_REST_PORT=8889 (SearXNG owns 8888 on this box);
@@ -61,7 +63,7 @@
 
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [
     443
-    8080
+    8082
   ];
   # Host-networked bridge binds UDP 10000 on every host interface;
   # the router NATs the WAN side, so this is LAN + tailnet in practice.

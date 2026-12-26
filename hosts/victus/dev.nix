@@ -67,6 +67,10 @@ in {
     mariadb
     redis
     httpie # API requests without curl flags
+
+    ## Local LLM — llama.cpp with CUDA for the RTX 3050 (4 GB VRAM).
+    # Run it under `nvidia-offload` so Optimus hands it the NVIDIA GPU.
+    (llama-cpp.override {cudaSupport = true;})
   ];
 
   # Both Studio and Flutter read these; JAVA_HOME comes from programs.java.

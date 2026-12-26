@@ -58,15 +58,6 @@
     zenity
     kdePackages.polkit-kde-agent-1
     wlsunset
-    # kilo 7.8.27 checks for an exact Bun revision (1.4.4) at build time, but
-    # nixpkgs now ships bun 1.4.5; relax that check to a warning like the
-    # package's own bun version-range patch.
-    (kilo.overrideAttrs (old: {
-      postPatch = (old.postPatch or "") + ''
-        substituteInPlace packages/opencode/script/build.ts \
-          --replace-fail 'throw new Error(`Build the CLI with Bun ' 'console.warn(`Warning: built the CLI with Bun '
-      '';
-    }))
     ## GNOME apps (PDF viewer, archive manager)
     evince
     file-roller

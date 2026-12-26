@@ -46,6 +46,7 @@
     pamixer # pulseaudio cli mixer
     playerctl # media player controller
     swappy # screenshot editor
+    udiskie # auto-mounter for removable media
 
     ## System / debugging
     binutils

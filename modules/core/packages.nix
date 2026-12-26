@@ -1,5 +1,8 @@
 {pkgs, ...}: {
   documentation.nixos.enable = false;
+  # python3.14's doc build is currently broken in nixpkgs (sphinx
+  # search_scorer.js missing); keep man/info but skip all "doc" outputs.
+  documentation.doc.enable = false;
 
   programs = {
     dconf.enable = true;

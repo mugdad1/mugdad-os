@@ -102,7 +102,16 @@ in {
   # CLI tools that ignore mimeapps.list get the same Zen launcher.
   home.sessionVariables.BROWSER = "zen-beta";
 
-  home.packages = with pkgs; [waypaper];
+  # waypaper 2.8 tag still says __version__ = "2.7" in __main__.py; patch it
+  # so pythonMetadataCheckPhase matches the derivation version.
+  home.packages = with pkgs; [
+    (waypaper.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace waypaper/__main__.py \
+          --replace-fail '__version__ = "2.7"' '__version__ = "2.8"'
+      '';
+    }))
+  ];
 
   xdg.configFile."waypaper/config.ini".text = ''
     [Settings]

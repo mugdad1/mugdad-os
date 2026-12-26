@@ -46,7 +46,6 @@
     pamixer # pulseaudio cli mixer
     playerctl # media player controller
     swappy # screenshot editor
-    mimeo
 
     ## System / debugging
     binutils

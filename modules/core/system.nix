@@ -31,6 +31,21 @@
 
   security.protectKernelImage = true;
 
+  # No Bluetooth anywhere in the fleet, never (his rule). Cinnamon turns
+  # hardware.bluetooth on by default, so force it back off on every host and
+  # blacklist the kernel drivers so btusb never even probes (the T480s was
+  # logging `btusb ... failed to enumerate endpoints` at every boot).
+  hardware.bluetooth.enable = lib.mkForce false;
+  boot.blacklistedKernelModules = [
+    "bluetooth"
+    "btusb"
+    "btintel"
+    "btbcm"
+    "btrtl"
+    "btmtk"
+    "rfcomm"
+  ];
+
   boot.kernelModules = ["tcp_bbr"];
 
   boot.kernel.sysctl = {

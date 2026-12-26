@@ -65,7 +65,6 @@
     ## File manager
     nemo-with-extensions
     nemo-fileroller
-
     ## Screenshots
     # scripts/screenshot.sh has two halves: grim/slurp for the Hyprland
     # (wlr-screencopy) sessions, maim/slop/xclip for Cinnamon on X11.

@@ -35,6 +35,9 @@
         latexmk
       ]))
 
+    # Every host gets opencode from here; grandpa imports no home-manager stack.
+    opencode
+
     # mcli rebuilds any host from any other host, so the tool itself is core:
     # servers had it via server-packages and desktops via scripts/default.nix,
     # but a lean host like oldpc/tower got neither.

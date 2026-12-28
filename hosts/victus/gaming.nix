@@ -75,13 +75,66 @@
 
   beamng = pkgs.writeShellApplication {
     name = "beamng-0.17";
-    runtimeInputs = [wineBeamng];
+    runtimeInputs = [wineBeamng pkgs.gnused];
     text = ''
       export WINEPREFIX="$HOME/.local/share/wineprefixes/beamng"
       export WINEARCH=win64
       export WINEDEBUG=-all
       export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:+''${WINEDLLOVERRIDES},}d3dcompiler_47=n"
+
+      # vsync=true selects DXVK's FIFO present mode and avoids black tearing.
+      settings="$HOME/Documents/BeamNG.drive/settings/game-settings.ini"
+      if [ -f "$settings" ]; then
+        sed -i 's/^vsync = .*/vsync = true/' "$settings"
+      fi
+
       exec nvidia-offload wine "$HOME/Games/BeamNG.drive.v0.17.0.2/BeamNG.drive.exe" "$@"
+    '';
+  };
+
+  # The 2019 OceanofGames archive is not on a stable CDN: its direct link is
+  # signed and expires (the pinned default is valid until 2027-01-27). When it
+  # expires, get a fresh link from the game's page and set BEAMNG_URL.
+  # SHA-256 pins the exact archive that was verified on the original install.
+  beamng-zip-hash = "d6e98327c0b4da934a933f3d38d3a515b1fec7ed637cbe56e3409d689bfcadc9";
+
+  beamng-download = pkgs.writeShellApplication {
+    name = "beamng-0.17-download";
+    runtimeInputs = [pkgs.curl pkgs.unzip pkgs.coreutils];
+    text = ''
+      set -euo pipefail
+      game="$HOME/Games/BeamNG.drive.v0.17.0.2"
+      zip="$HOME/Downloads/BeamNG_Drive_v0.17.0.2.zip"
+      url="''${BEAMNG_URL:-https://88-99-60-95.top/Oceanofgames.com/BeamNG_Drive_v0.17.0.2.zip?md5=eYdPqM978OF5EkL92VFIIw&expires=1801032317}"
+
+      if [ -f "$game/BeamNG.drive.exe" ]; then
+        echo "BeamNG 0.17.0.2 already installed at $game"
+        exit 0
+      fi
+
+      if [ ! -f "$zip" ]; then
+        echo "Downloading BeamNG.drive 0.17.0.2 (5.7 GB)..."
+        if ! curl -fL -C - -o "$zip" "$url"; then
+          echo "Download failed — the signed link may have expired." >&2
+          echo "Get a fresh link and run: BEAMNG_URL=<url> beamng-0.17-download" >&2
+          exit 1
+        fi
+      fi
+
+      actual=$(sha256sum "$zip" | cut -d' ' -f1)
+      if [ "$actual" != "${beamng-zip-hash}" ]; then
+        echo "SHA-256 mismatch: $actual (expected ${beamng-zip-hash})" >&2
+        echo "Delete $zip, then set BEAMNG_URL to a fresh link and retry." >&2
+        exit 1
+      fi
+
+      mkdir -p "$HOME/Games"
+      unzip -q -o "$zip" -d "$HOME/Games"
+      if [ ! -f "$game/BeamNG.drive.exe" ]; then
+        echo "Expected $game/BeamNG.drive.exe after extraction" >&2
+        exit 1
+      fi
+      echo "Installed to $game"
     '';
   };
 
@@ -89,9 +142,10 @@
   # then the pinned DXVK 2.6.2 DLLs replace whatever winetricks installed.
   beamng-setup = pkgs.writeShellApplication {
     name = "beamng-0.17-setup";
-    runtimeInputs = [wineBeamng pkgs.winetricks];
+    runtimeInputs = [wineBeamng pkgs.winetricks pkgs.gnused beamng-download];
     text = ''
       set -euo pipefail
+      beamng-0.17-download
       export WINEPREFIX="$HOME/.local/share/wineprefixes/beamng"
       export WINEARCH=win64
       export WINEDLLOVERRIDES="winemenubuilder.exe=d"
@@ -186,5 +240,10 @@ in {
   environment.systemPackages = [
     tlauncher
     tlauncher-desktop
+    dxvk262
+    beamng-download
+    beamng
+    beamng-setup
+    beamng-desktop
   ];
 }

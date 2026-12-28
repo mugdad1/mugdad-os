@@ -4,6 +4,7 @@
     ./dev.nix
     ./gaming.nix
     ./hardware-configuration.nix
+    ./ollama.nix
     ../../modules/waydroid.nix
     ../../modules/core
     ../../modules/desktop

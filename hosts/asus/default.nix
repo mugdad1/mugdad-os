@@ -97,8 +97,8 @@
   # every server) and answers the LAN as well as loopback. It took this role
   # over from grandpa on 2026-12-03.
   services.blocky.settings.upstreams.groups.default = lib.mkForce [
-    "tcp-tls:cbf8aa.dns.nextdns.io:853"
-    "quic:2b44bd66.d.adguard-dns.com"
+    "tcp-tls:9.9.9.9:853"
+    "tcp-tls:149.112.112.112:853"
   ];
   services.blocky.settings.ports.dns = lib.mkForce "0.0.0.0:53";
   # Answer the house on the Wi-Fi LAN (wlan0) and the tailnet only. Scoping by

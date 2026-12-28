@@ -33,11 +33,10 @@
   services.openssh.enable = true;
   security.sudo.wheelNeedsPassword = lib.mkForce false;
 
-  # grandpa is at home, where DoT/DoQ are not blocked, so it keeps the
-  # encrypted transports and races them itself.
+  # Upstream is Quad9 DNS-over-TLS only.
   services.blocky.settings.upstreams.groups.default = lib.mkForce [
-    "tcp-tls:cbf8aa.dns.nextdns.io:853"
-    "quic:2b44bd66.d.adguard-dns.com"
+    "tcp-tls:9.9.9.9:853"
+    "tcp-tls:149.112.112.112:853"
   ];
 
   # Bound on every interface so loopback and the LAN both answer; the house

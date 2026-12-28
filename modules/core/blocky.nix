@@ -1,20 +1,9 @@
 # Blocky owns 127.0.0.1:53 and races every upstream in a group, taking the
-# first answer. The two filtered profiles are queried over DoH (443) because
-# the university's firewall drops DoT/DoQ; the laptops also ask the house
-# resolver over the tailnet as a path that survives even when public DoH is
-# blocked. That resolver is grandpa again since 2026-12-06: it is the wired,
-# always-on box, while asus now runs the game server.
+# first answer. Upstream is Quad9 over DNS-over-TLS only (port 853, IP
+# endpoints so no plaintext bootstrap lookup is needed).
 {
-  host,
-  lib,
   ...
-}: let
-  # The house resolver on the tailnet (grandpa since 2026-12-06).
-  dnsBox = "100.92.132.38";
-
-  # The box that serves as dnsBox must not ask itself.
-  asked = host != "grandpa";
-in {
+}: {
   services.blocky = {
     enable = true;
     settings = {
@@ -22,26 +11,11 @@ in {
 
       upstreams = {
         init.strategy = "fast";
-        groups.default =
-          [
-            "tcp-tls:cbf8aa.dns.nextdns.io"
-            "quic://dns.adguard-dns.com"
-          ]
-          ++ lib.optionals asked [
-            "tcp+udp:${dnsBox}"
-          ];
-      };
-
-      # Plain DNS on purpose: these only resolve the DoH hostnames above and
-      # need no certificate (DoH-by-IP fails with "no IP SANs").
-      bootstrapDns =
-        [
-          {upstream = "tcp+udp:9.9.9.11";}
-          {upstream = "tcp+udp:94.140.14.14";}
-        ]
-        ++ lib.optionals asked [
-          {upstream = "tcp+udp:${dnsBox}";}
+        groups.default = [
+          "tcp-tls:9.9.9.9:853"
+          "tcp-tls:149.112.112.112:853"
         ];
+      };
 
       # Names for the fleet's web pages. Tailnet addresses on purpose: they
       # never move, while asus' Wi-Fi address is DHCP. Each host's nginx

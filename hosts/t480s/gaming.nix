@@ -38,7 +38,7 @@
         echo "TLauncher.jar not found; put it in ~/Games/TLauncher/." >&2
         exit 1
       fi
-      exec java -jar "$jar" "$@"
+      exec java -Djava.net.preferIPv6Addresses=true -jar "$jar" "$@"
     '';
   };
 

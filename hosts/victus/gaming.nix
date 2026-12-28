@@ -37,7 +37,7 @@
         echo "TLauncher.jar not found; put it in ~/Games/TLauncher/." >&2
         exit 1
       fi
-      exec nvidia-offload java -jar "$jar" "$@"
+      exec nvidia-offload java -Djava.net.preferIPv6Addresses=true -jar "$jar" "$@"
     '';
   };
 

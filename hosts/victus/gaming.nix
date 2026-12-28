@@ -66,7 +66,7 @@
     installPhase = ''
       runHook preInstall
       mkdir -p "$out"
-      cp -r dxvk-2.6.2/x32 dxvk-2.6.2/x64 "$out/"
+      cp -r x32 x64 "$out/"
       runHook postInstall
     '';
   };

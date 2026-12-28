@@ -32,7 +32,7 @@ hosts/
   victus/                 # default.nix, battery-charge-limit.nix, hardware-configuration.nix, variables.nix
   t480s/                  # default.nix, hardware-configuration.nix, variables.nix
   asus/                   # default.nix, packages.nix, minecraft.nix,
-                          #   router-reboot.nix, forgejo.nix, gitea-mirror.nix,
+                          #   minecraft-backup.nix, router-reboot.nix, forgejo.nix, gitea-mirror.nix,
                           #   invidious.nix, invidious-sql/, hardware-configuration.nix,
                           #   variables.nix
   grandpa/                # default.nix, packages.nix, overrides.nix, services.nix,

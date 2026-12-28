@@ -24,6 +24,7 @@
     ../../modules/core
     ./packages.nix
     ./minecraft.nix
+    ./minecraft-backup.nix
     ./geyser.nix
     ./router-reboot.nix
     ./forgejo.nix

@@ -40,9 +40,9 @@
     # join with any name (LAN / tailnet only).
     online-mode=false
     white-list=false
-    # Friendly fire on (kids asked to be able to hit each other). Keep in step
-    # with the runtime setting so a restart does not flip it back.
-    pvp=true
+    # Friendly fire off (set false on 2026-12-27). Kept here so a restart does
+    # not flip it back to true.
+    pvp=false
     server-port=25565
     enable-command-block=false
     spawn-protection=0
@@ -148,5 +148,4 @@ in {
       TimeoutStopSec = 120;
     };
   };
-
 }

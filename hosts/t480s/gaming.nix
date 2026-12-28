@@ -26,7 +26,8 @@
       export LD_PRELOAD="${pkgs.sdl3}/lib/libSDL3.so''${LD_PRELOAD:+:$LD_PRELOAD}"
 
       jar=""
-      for candidate in "$HOME/Games/TLauncher/TLauncher.jar" \
+      for candidate in "$HOME/Games/TLauncher.jar" \
+                       "$HOME/Games/TLauncher/TLauncher.jar" \
                        "$HOME/Downloads/TLauncher.v18/TLauncher.jar"; do
         if [ -f "$candidate" ]; then
           jar="$candidate"

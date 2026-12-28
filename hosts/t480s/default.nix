@@ -7,6 +7,7 @@
   imports = [
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t480s
     ./hardware-configuration.nix
+    ./gaming.nix
     ../../modules/waydroid.nix
     ../../modules/core
     ../../modules/desktop

@@ -2,6 +2,7 @@
   imports = [
     ./battery-charge-limit.nix
     ./dev.nix
+    ./gaming.nix
     ./hardware-configuration.nix
     ../../modules/waydroid.nix
     ../../modules/core

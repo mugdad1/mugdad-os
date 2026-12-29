@@ -64,6 +64,96 @@
     -Djava.net.preferIPv4Stack=true
   '';
 
+  # Server-side offline skin management for Forge 26.3 (Modrinth project
+  # "Skin Restorer", unrelated to the SkinsRestorer plugin). Players can set
+  # skins with /skin set; no client mod is needed. The jar lives in the
+  # world's mutable mods/ directory, installed on every start like eula.
+  skinRestorer = pkgs.fetchurl {
+    url = "https://cdn.modrinth.com/data/ghrZDhGW/versions/DHZFEAfS/skinrestorer-2.11.1%2B26.3-forge.jar";
+    hash = "sha256-ToTcMcfyIi1lQBPUtSOjI6DnfehX1MUFSZQ8Rqb+smM=";
+  };
+
+  # SkinRestorer config, rewritten on every start like server.properties.
+  # Order matters: premium accounts resolve through Mojang, while household
+  # TLauncher names fall back to the two TLauncher providers. "tlauncher"
+  # uses the local shim below to retain the slim/classic arm model;
+  # "tlauncher-url" is a plain username-url fallback. MineSkin must upload
+  # the PNG from this host (proxyUrlUpload) because MineSkin's own URL
+  # fetcher is rejected by auth.tlauncher.org.
+  skinRestorerConfig = pkgs.writeText "skinrestorer-config.json" ''
+    {
+      "version": 3,
+      "language": "en_us",
+      "command": {
+        "enabled": true,
+        "permissionLevel": 0,
+        "targetsPermissionLevel": 2
+      },
+      "storage": {
+        "location": "world"
+      },
+      "join": {
+        "refreshSkin": true,
+        "skipRefreshProviders": [],
+        "applyDelay": 0,
+        "autoFetch": {
+          "enabled": true,
+          "overrideExisting": false,
+          "providers": ["mojang", "tlauncher", "tlauncher-url"]
+        }
+      },
+      "request": {
+        "proxy": "",
+        "timeout": 30,
+        "userAgent": "SkinRestorer/2.11.1"
+      },
+      "providers": {
+        "mojang": {
+          "enabled": true,
+          "name": "mojang",
+          "cache": {"enabled": true, "duration": 60}
+        },
+        "ely_by": {
+          "enabled": true,
+          "name": "ely.by",
+          "cache": {"enabled": true, "duration": 60}
+        },
+        "mineskin": {
+          "apiKey": "",
+          "proxyUrlUpload": true,
+          "allowedDomains": [],
+          "enabled": true,
+          "name": "web",
+          "cache": {"enabled": true, "duration": 300}
+        },
+        "collection": {
+          "sources": [],
+          "enabled": false,
+          "name": "collection",
+          "cache": {"enabled": true, "duration": 604800}
+        },
+        "custom": [
+          {
+            "type": "authlib-injector",
+            "enabled": true,
+            "name": "tlauncher",
+            "baseUrl": "http://127.0.0.1:25566/",
+            "useProviderSignature": false,
+            "cache": {"enabled": true, "duration": 5}
+          },
+          {
+            "type": "username-url",
+            "enabled": true,
+            "name": "tlauncher-url",
+            "urlTemplate": "https://auth.tlauncher.org/skin/fileservice/skins/skin_{username}.png",
+            "useProviderSignature": false,
+            "cache": {"enabled": true, "duration": 5}
+          }
+        ]
+      }
+    }
+  '';
+
   # server.properties is rewritten from the store on every start, so the RCON
   # password cannot live in it. Keep it in /var/lib/minecraft/rcon.password
   # (mode 0600, owned by the minecraft user) and append the three rcon keys at
@@ -125,12 +215,32 @@ in {
     };
   };
 
+  # Loopback-only authlib-injector shim that exposes TLauncher profiles
+  # (including the slim/classic model) to SkinRestorer.
+  systemd.services.minecraft-tlskin-shim = {
+    description = "TLauncher skin bridge for Minecraft SkinRestorer";
+    wantedBy = ["multi-user.target"];
+    wants = ["network-online.target"];
+    after = ["network-online.target"];
+    serviceConfig = {
+      ExecStart = "${pkgs.python3}/bin/python3 ${./tlskin-shim.py}";
+      Restart = "always";
+      RestartSec = 2;
+      DynamicUser = true;
+      Environment = "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+    };
+  };
+
   systemd.services.minecraft-forge = {
     description = "Minecraft Forge server (${mcVersion}-${forgeVersion})";
     wantedBy = ["multi-user.target"];
-    wants = ["network-online.target"];
+    wants = ["network-online.target" "minecraft-tlskin-shim.service"];
     requires = ["minecraft-forge-install.service"];
-    after = ["network-online.target" "minecraft-forge-install.service"];
+    after = ["network-online.target" "minecraft-forge-install.service" "minecraft-tlskin-shim.service"];
     serviceConfig = {
       Type = "simple";
       User = "minecraft";
@@ -141,6 +251,8 @@ in {
         "${pkgs.coreutils}/bin/install -m 0644 ${serverProperties} server.properties"
         rconScript
         "${pkgs.coreutils}/bin/install -m 0644 ${jvmArgs} user_jvm_args.txt"
+        "${pkgs.coreutils}/bin/install -D -m 0644 ${skinRestorer} mods/skinrestorer-2.11.1+26.3-forge.jar"
+        "${pkgs.coreutils}/bin/install -D -m 0644 ${skinRestorerConfig} config/skinrestorer/config.json"
       ];
       ExecStart = "${pkgs.jdk25}/bin/java @user_jvm_args.txt @libraries/net/minecraftforge/forge/${mcVersion}-${forgeVersion}/unix_args.txt nogui";
       Restart = "always";

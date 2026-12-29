@@ -1,6 +1,6 @@
-# Blocky owns 127.0.0.1:53 and races every upstream in a group, taking the
-# first answer. Upstream is Quad9 over DNS-over-TLS only (port 853, IP
-# endpoints so no plaintext bootstrap lookup is needed).
+# Blocky owns 127.0.0.1:53. Upstream is AdGuard DNS over QUIC only; plain
+# bootstrap DNS resolves that hostname because /etc/resolv.conf points at
+# blocky itself.
 {
   ...
 }: {
@@ -12,10 +12,14 @@
       upstreams = {
         init.strategy = "fast";
         groups.default = [
-          "tcp-tls:9.9.9.9:853"
-          "tcp-tls:149.112.112.112:853"
+          "quic://dns.adguard-dns.com"
         ];
       };
+
+      bootstrapDns = [
+        {upstream = "tcp+udp:94.140.14.14";}
+        {upstream = "tcp+udp:94.140.15.15";}
+      ];
 
       # Names for the fleet's web pages. Tailnet addresses on purpose: they
       # never move, while asus' Wi-Fi address is DHCP. Each host's nginx

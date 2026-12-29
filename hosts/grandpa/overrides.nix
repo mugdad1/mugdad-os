@@ -33,12 +33,6 @@
   services.openssh.enable = true;
   security.sudo.wheelNeedsPassword = lib.mkForce false;
 
-  # Upstream is Quad9 DNS-over-TLS only.
-  services.blocky.settings.upstreams.groups.default = lib.mkForce [
-    "tcp-tls:9.9.9.9:853"
-    "tcp-tls:149.112.112.112:853"
-  ];
-
   # Bound on every interface so loopback and the LAN both answer; the house
   # router points its DNS here.
   services.blocky.settings.ports.dns = lib.mkForce "0.0.0.0:53";

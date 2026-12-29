@@ -46,6 +46,13 @@
       note = "lan + tailnet";
     }
     {
+      name = "immich";
+      host = "grandpa";
+      port = "2283";
+      desc = "photo backup — phone app + web ui, library on the 1 TB data disk";
+      note = "tailnet only";
+    }
+    {
       name = "jitsi meet";
       host = "grandpa";
       port = "443";

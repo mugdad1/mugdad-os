@@ -24,6 +24,7 @@
   # laptops too, so the file store here is the version history, not the copy.
   sources = [
     "/srv/backup/server/seafile/data" # Seafile libraries (MySQL is dumped separately)
+    "/srv/backup/server/immich/upload" # Immich photos (Postgres is dumped separately)
     "/srv/backup/server/asus" # pulled: forgejo, gitea-mirror, /etc/invidious
     "/etc/seafile" # seafile.env holds the MariaDB and admin passwords
     "/etc/machine-id"
@@ -80,6 +81,21 @@
       fi
     else
       echo "  skip (container down): seafile dump"
+    fi
+
+    # Immich — the photos are snapshotted via SOURCES above; the database
+    # gets a logical dump, never a live copy of pgdata.
+    if docker inspect -f '{{.State.Running}}' immich_postgres 2> /dev/null | grep -q true; then
+      if docker exec immich_postgres pg_dump -U postgres immich \
+        > "$NEW/dump/immich.sql.tmp" 2> /dev/null && [ -s "$NEW/dump/immich.sql.tmp" ]; then
+        mv "$NEW/dump/immich.sql.tmp" "$NEW/dump/immich.sql"
+      else
+        rm -f "$NEW/dump/immich.sql.tmp"
+        echo "backup: immich dump failed" >&2
+        RC=1
+      fi
+    else
+      echo "  skip (container down): immich dump"
     fi
 
     # Forgejo, gitea-mirror and Invidious live on asus since 2026-12-15. Pull

@@ -117,6 +117,7 @@
     file-roller
     gnome-calculator
     htop
+    imv # default image viewer (imv-dir.desktop)
     vlc # media player; default for the audio/video handlers below
 
     # ArtCraft office suite: only the word processor and presentations app,
@@ -133,8 +134,8 @@
   ];
 
   # Chromium is the web handler; this host does not import the home xdg stack.
-  # Documents open in the native ArtCraft apps instead of a flatpak office suite,
-  # while VLC owns all audio and video.
+  # Documents open in the native ArtCraft apps instead of a flatpak office suite;
+  # imv handles images and VLC owns all audio and video.
   xdg.mime.defaultApplications = {
     "text/html" = ["chromium.desktop"];
     "application/xhtml+xml" = ["chromium.desktop"];
@@ -155,6 +156,16 @@
     "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
       "ai.storyteller.deckcraft.desktop"
     ];
+
+    "image/bmp" = ["imv-dir.desktop"];
+    "image/gif" = ["imv-dir.desktop"];
+    "image/jpeg" = ["imv-dir.desktop"];
+    "image/jpg" = ["imv-dir.desktop"];
+    "image/png" = ["imv-dir.desktop"];
+    "image/svg+xml" = ["imv-dir.desktop"];
+    "image/tiff" = ["imv-dir.desktop"];
+    "image/vnd.microsoft.icon" = ["imv-dir.desktop"];
+    "image/webp" = ["imv-dir.desktop"];
 
     "audio/aac" = ["vlc.desktop"];
     "audio/mpeg" = ["vlc.desktop"];

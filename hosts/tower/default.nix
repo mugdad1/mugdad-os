@@ -91,6 +91,7 @@ in {
 
     # The script dependencies that used to arrive with modules/home/apps/gui.nix,
     # without pulling in GIMP/OBS/kdenlive etc.
+    imv # default image viewer (imv-dir.desktop)
     grim
     slurp
     maim
@@ -126,8 +127,8 @@ in {
 
   # modules/home/apps/xdg.nix is not imported on this host, so the web and
   # document handling stays local: Chromium for HTML (Zen is installed but not
-  # the default), the ArtCraft flatpaks for Word/PowerPoint files, and VLC for
-  # all audio and video (never SoundCraft).
+  # the default), the ArtCraft flatpaks for Word/PowerPoint files, imv for
+  # images, and VLC for all audio and video (never SoundCraft).
   xdg.mime.defaultApplications = {
     "text/html" = ["chromium.desktop"];
     "application/xhtml+xml" = ["chromium.desktop"];
@@ -149,7 +150,17 @@ in {
       "ai.storyteller.deckcraft.desktop"
     ];
 
-    # VLC owns every audio/video type on this host, not SoundCraft.
+    # imv opens images, VLC owns every audio/video type on this host.
+    "image/bmp" = ["imv-dir.desktop"];
+    "image/gif" = ["imv-dir.desktop"];
+    "image/jpeg" = ["imv-dir.desktop"];
+    "image/jpg" = ["imv-dir.desktop"];
+    "image/png" = ["imv-dir.desktop"];
+    "image/svg+xml" = ["imv-dir.desktop"];
+    "image/tiff" = ["imv-dir.desktop"];
+    "image/vnd.microsoft.icon" = ["imv-dir.desktop"];
+    "image/webp" = ["imv-dir.desktop"];
+
     "audio/aac" = ["vlc.desktop"];
     "audio/mpeg" = ["vlc.desktop"];
     "audio/ogg" = ["vlc.desktop"];

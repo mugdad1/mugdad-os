@@ -74,12 +74,13 @@
   };
 
   # SkinRestorer config, rewritten on every start like server.properties.
-  # Order matters: premium accounts resolve through Mojang, while household
-  # TLauncher names fall back to the two TLauncher providers. "tlauncher"
-  # uses the local shim below to retain the slim/classic arm model;
-  # "tlauncher-url" is a plain username-url fallback. MineSkin must upload
-  # the PNG from this host (proxyUrlUpload) because MineSkin's own URL
-  # fetcher is rejected by auth.tlauncher.org.
+  # Only real Mojang profiles are auto-fetched. TLauncher skins are left to
+  # the clients' TL Skin Cape mod: SkinRestorer has to re-sign TLauncher PNGs
+  # through MineSkin, and the signed payload carries the MineSkin signer's
+  # profileName. TL Skin Cape trusts that name and looks it up on TLauncher,
+  # which shows the signer's head-only skin instead of the player's skin.
+  # (MineSkin must still upload arbitrary PNGs from this host because its own
+  # URL fetcher is rejected by auth.tlauncher.org.)
   skinRestorerConfig = pkgs.writeText "skinrestorer-config.json" ''
     {
       "version": 3,
@@ -99,7 +100,7 @@
         "autoFetch": {
           "enabled": true,
           "overrideExisting": false,
-          "providers": ["mojang", "tlauncher", "tlauncher-url"]
+          "providers": ["mojang"]
         }
       },
       "request": {
@@ -132,24 +133,7 @@
           "name": "collection",
           "cache": {"enabled": true, "duration": 604800}
         },
-        "custom": [
-          {
-            "type": "authlib-injector",
-            "enabled": true,
-            "name": "tlauncher",
-            "baseUrl": "http://127.0.0.1:25566/",
-            "useProviderSignature": false,
-            "cache": {"enabled": true, "duration": 5}
-          },
-          {
-            "type": "username-url",
-            "enabled": true,
-            "name": "tlauncher-url",
-            "urlTemplate": "https://auth.tlauncher.org/skin/fileservice/skins/skin_{username}.png",
-            "useProviderSignature": false,
-            "cache": {"enabled": true, "duration": 5}
-          }
-        ]
+        "custom": []
       }
     }
   '';
@@ -215,32 +199,12 @@ in {
     };
   };
 
-  # Loopback-only authlib-injector shim that exposes TLauncher profiles
-  # (including the slim/classic model) to SkinRestorer.
-  systemd.services.minecraft-tlskin-shim = {
-    description = "TLauncher skin bridge for Minecraft SkinRestorer";
-    wantedBy = ["multi-user.target"];
-    wants = ["network-online.target"];
-    after = ["network-online.target"];
-    serviceConfig = {
-      ExecStart = "${pkgs.python3}/bin/python3 ${./tlskin-shim.py}";
-      Restart = "always";
-      RestartSec = 2;
-      DynamicUser = true;
-      Environment = "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectSystem = "strict";
-      ProtectHome = true;
-    };
-  };
-
   systemd.services.minecraft-forge = {
     description = "Minecraft Forge server (${mcVersion}-${forgeVersion})";
     wantedBy = ["multi-user.target"];
-    wants = ["network-online.target" "minecraft-tlskin-shim.service"];
+    wants = ["network-online.target"];
     requires = ["minecraft-forge-install.service"];
-    after = ["network-online.target" "minecraft-forge-install.service" "minecraft-tlskin-shim.service"];
+    after = ["network-online.target" "minecraft-forge-install.service"];
     serviceConfig = {
       Type = "simple";
       User = "minecraft";

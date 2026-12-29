@@ -36,7 +36,7 @@ hosts/
                           #   invidious.nix, invidious-sql/, hardware-configuration.nix,
                           #   variables.nix
   grandpa/                # default.nix, packages.nix, overrides.nix, services.nix,
-                          #   seafile.nix, searxng.nix, study.nix, backup.nix,
+                          #   seafile.nix, searxng.nix, backup.nix,
                           #   hardware-configuration.nix, variables.nix
 modules/
   core/                   # shared system layer — every host (16 files)

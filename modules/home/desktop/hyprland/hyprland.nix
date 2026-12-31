@@ -1,11 +1,12 @@
 {
   pkgs,
+  lib,
   variables,
   config,
   ...
 }: let
   settings = import ./settings.nix {inherit variables;};
-  binds = import ./binds.nix {inherit variables;};
+  binds = import ./binds.nix {inherit variables lib;};
   rules = import ./windowrules.nix {};
   autostart = import ./exec-once.nix {inherit pkgs config;};
 in {

@@ -27,6 +27,26 @@ build-host host:
 rebuild host:
     mcli rebuild {{host}}
 
+# Build and set as boot default without switching now (activates on reboot)
+rebuild-boot host:
+    mcli rebuild-boot {{host}}
+
+# List system, user and Home Manager generations
+list-gens:
+    mcli list-gens
+
+# Write a diagnostic report to ~/diag.txt
+diag:
+    mcli diag --save
+
+# Remove old generations, keeping the last N (default 1)
+cleanup keep="1":
+    mcli cleanup {{keep}}
+
+# Trim SSDs
+trim:
+    mcli trim
+
 # Show the system profile generations
 history:
     nix profile history --profile /nix/var/nix/profiles/system

@@ -49,7 +49,6 @@
     icon = "applications-games";
     categories = ["Game"];
   };
-
 in {
   programs.nix-ld.libraries = with pkgs; [
     # AWT/Swing and the JavaFX glass backend.

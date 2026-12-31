@@ -2,7 +2,9 @@
   inputs,
   pkgs,
   ...
-}: {
+}: let
+  c = (import ../../../lib/gruvbox.nix).css;
+in {
   imports = [
     inputs.nix-index-database.homeModules.nix-index
   ];
@@ -77,13 +79,18 @@
     enableFishIntegration = true;
 
     settings = {
+      # Patterns ported from zaneyos yazi config.
       mgr = {
         show_hidden = true;
         sort_dir_first = true;
+        ratio = [1 4 3];
+        title_format = "Yazi: {cwd}";
       };
       preview = {
         max_width = 2000;
         max_height = 2000;
+        wrap = "no";
+        tab_size = 2;
       };
       plugin.prepend_fetchers = [
         {
@@ -99,11 +106,120 @@
       ];
     };
 
+    # Gruvbox palette (lib/gruvbox.nix) instead of zaneyos' catppuccin flavor.
+    theme = {
+      manager = {
+        cwd = {fg = c.bright_orange;};
+        hovered = {
+          fg = c.bg0;
+          bg = c.bright_yellow;
+        };
+        preview_title = {fg = c.fg0;};
+        preview_dim = {fg = c.gray;};
+        preview_label = {
+          fg = c.bg0;
+          bg = c.aqua;
+        };
+        tab_active = {
+          fg = c.bg0;
+          bg = c.bright_orange;
+        };
+        tab_inactive = {
+          fg = c.fg4;
+          bg = c.bg1;
+        };
+        border_style = {fg = c.bg3;};
+      };
+      status = {
+        mode_normal = {
+          fg = c.bg0;
+          bg = c.bright_green;
+        };
+        mode_select = {
+          fg = c.bg0;
+          bg = c.bright_yellow;
+        };
+        mode_unset = {
+          fg = c.bg0;
+          bg = c.bright_red;
+        };
+        permissions_separator = {fg = c.bg3;};
+      };
+      mode = {
+        normal_main = {
+          fg = c.bg0;
+          bg = c.bright_green;
+        };
+        normal_alt = {
+          fg = c.bright_green;
+          bg = c.bg1;
+        };
+        select_main = {
+          fg = c.bg0;
+          bg = c.bright_yellow;
+        };
+        select_alt = {
+          fg = c.bright_yellow;
+          bg = c.bg1;
+        };
+        unset_main = {
+          fg = c.bg0;
+          bg = c.bright_red;
+        };
+        unset_alt = {
+          fg = c.bright_red;
+          bg = c.bg1;
+        };
+      };
+      filetype.rules = [
+        {
+          mime = "image/*";
+          fg = c.bright_aqua;
+        }
+        {
+          mime = "video/*";
+          fg = c.bright_yellow;
+        }
+        {
+          mime = "audio/*";
+          fg = c.bright_purple;
+        }
+        {
+          mime = "application/zip";
+          fg = c.bright_red;
+        }
+        {
+          mime = "application/gzip";
+          fg = c.bright_red;
+        }
+        {
+          mime = "application/x-tar";
+          fg = c.bright_red;
+        }
+        {
+          mime = "application/x-7z-compressed";
+          fg = c.bright_red;
+        }
+        {
+          mime = "application/x-rar";
+          fg = c.bright_red;
+        }
+      ];
+    };
+
     plugins = with pkgs.yaziPlugins; {
       git = {
         package = git;
         setup = true;
         settings.order = 1500;
+      };
+      full-border = {
+        package = full-border;
+        setup = true;
+      };
+      smart-filter = {
+        package = smart-filter;
+        setup = true;
       };
       inherit
         jump-to-char
@@ -132,6 +248,34 @@
         on = "F";
         run = "plugin jump-to-char";
         desc = "Jump to the next file starting with a character";
+      }
+      {
+        on = [
+          "f"
+          "F"
+        ];
+        run = "plugin smart-filter";
+        desc = "Smart filter the current directory";
+      }
+      {
+        on = "K";
+        run = "arrow -50%";
+        desc = "Move cursor up half page";
+      }
+      {
+        on = "J";
+        run = "arrow 50%";
+        desc = "Move cursor down half page";
+      }
+      {
+        on = "S";
+        run = "search fd";
+        desc = "Search files by name using fd";
+      }
+      {
+        on = "<C-s>";
+        run = "shell \"$SHELL\" --block --confirm";
+        desc = "Open a shell here";
       }
     ];
   };

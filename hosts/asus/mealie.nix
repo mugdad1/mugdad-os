@@ -8,7 +8,7 @@
 # Signup is off; the first-run admin account is changeme@example.com /
 # MyPassword and Mealie forces a setup wizard on first login. The admin then
 # sends invite links for mom and the sisters into the shared household.
-{...}: let
+_: let
   port = 9000;
 in {
   services.mealie = {

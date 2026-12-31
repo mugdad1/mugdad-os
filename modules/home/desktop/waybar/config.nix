@@ -1,7 +1,7 @@
 # Shared waybar bar definition. `wsModule` is the workspace module of the
 # compositor being configured (only hyprland/workspaces now).
 variables: wsModule: let
-  custom = import ./theme.nix;
+  custom = import ./theme.nix variables;
   btop = "${variables.terminal} -e btop";
 in
   with custom; {
@@ -23,6 +23,7 @@ in
       "memory"
       "pulseaudio"
       "battery"
+      "custom/hyprbindings"
       "custom/notification"
       "custom/nightlight"
       "custom/power-menu"
@@ -117,6 +118,12 @@ in
       on-click = "swaync-client -t -sw";
       on-click-right = "swaync-client -d -sw";
       escape = true;
+    };
+    "custom/hyprbindings" = {
+      tooltip = true;
+      tooltip-format = "Keybind cheatsheet";
+      format = "󱕴";
+      on-click = "list-keybinds";
     };
     "custom/nightlight" = {
       tooltip = true;

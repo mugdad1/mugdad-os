@@ -4,6 +4,7 @@ in {
   home.packages = [
     (script "hm-find")
     (script "init-wallpaper")
+    (script "list-keybinds")
     (script "mc")
     (script "power-menu")
     (script "random-wallpaper")

@@ -106,7 +106,7 @@
       set -euo pipefail
       game="$HOME/Games/BeamNG.drive.v0.17.0.2"
       zip="$HOME/Downloads/BeamNG_Drive_v0.17.0.2.zip"
-      url="''${BEAMNG_URL:-https://88-99-60-95.top/Oceanofgames.com/BeamNG_Drive_v0.17.0.2.zip?md5=eYdPqM978OF5EkL92VFIIw&expires=1801032317}"
+      url="''${BEAMNG_URL:-https://195-201-8-50.top/Oceanofgames.com/BeamNG_Drive_v0.17.0.2.zip?md5=PANX7DJlll33htD0ELZdAQ&expires=1801052022}"
 
       if [ -f "$game/BeamNG.drive.exe" ]; then
         echo "BeamNG 0.17.0.2 already installed at $game"
@@ -152,7 +152,8 @@
       export WINEDLLOVERRIDES="winemenubuilder.exe=d"
       mkdir -p "$WINEPREFIX"
       wineboot --init
-      winetricks -q vcrun2017 vcrun2019 ucrtbase2019 d3dx9
+      # vcrun2019 supersedes vcrun2017 and winetricks rejects having both.
+      winetricks -q vcrun2019 ucrtbase2019 d3dx9
 
       for arch in x64 x32; do
         case "$arch" in

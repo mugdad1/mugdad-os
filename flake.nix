@@ -50,6 +50,7 @@
       default = pkgs.mkShell {
         packages = with pkgs; [
           alejandra
+          just
           statix
           deadnix
           shellcheck

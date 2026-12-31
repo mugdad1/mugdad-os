@@ -1,9 +1,7 @@
 # Blocky owns 127.0.0.1:53. Upstream is AdGuard DNS over QUIC only; plain
 # bootstrap DNS resolves that hostname because /etc/resolv.conf points at
 # blocky itself.
-{
-  ...
-}: {
+_: {
   services.blocky = {
     enable = true;
     settings = {

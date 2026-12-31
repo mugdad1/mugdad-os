@@ -1,5 +1,5 @@
 {
-  lib,
+  config,
   pkgs,
   ...
 }: {
@@ -24,14 +24,8 @@
     wget
   ];
 
-  # ~/.config/nvim is a writable copy of the repo source, re-synced on every
-  # rebuild. Edit the repo files, never ~/.config/nvim.
-  home.activation.syncLazyVim = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    set -eu
-    rm -rf "$HOME/.config/nvim"
-    mkdir -p "$HOME/.config/nvim"
-    cp -r ${./lazyvim-config}/. "$HOME/.config/nvim/"
-    chmod -R u+w "$HOME/.config/nvim"
-    echo "LazyVim config synced from mugdad-os repo"
-  '';
+  # ~/.config/nvim points straight at the repo checkout, so edits and lazy.nvim
+  # changes (including lazy-lock.json) hot-reload without a rebuild. The repo
+  # lives at ~/mugdad-os on every host (mcli and README assume the same path).
+  xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/mugdad-os/modules/home/terminal/lazyvim-config";
 }

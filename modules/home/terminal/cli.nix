@@ -19,7 +19,6 @@
 
   home.packages = with pkgs; [
     ## File management
-    yazi # TUI file manager (added 2026-11-02 for the low-RAM T480s)
     eza # ls replacement
     ncdu # disk usage analyzer
     duf # friendlier `df`
@@ -70,6 +69,72 @@
     nvd # Nix/NixOS package version diff tool
     nix-output-monitor # Processes output of Nix commands to show helpful and pretty information
   ];
+
+  # TUI file manager with cd-on-exit (`yy`) and git-aware browsing.
+  programs.yazi = {
+    enable = true;
+    shellWrapperName = "yy";
+    enableFishIntegration = true;
+
+    settings = {
+      mgr = {
+        show_hidden = true;
+        sort_dir_first = true;
+      };
+      preview = {
+        max_width = 2000;
+        max_height = 2000;
+      };
+      plugin.prepend_fetchers = [
+        {
+          url = "*";
+          run = "git";
+          group = "git";
+        }
+        {
+          url = "*/";
+          run = "git";
+          group = "git";
+        }
+      ];
+    };
+
+    plugins = with pkgs.yaziPlugins; {
+      git = {
+        package = git;
+        setup = true;
+        settings.order = 1500;
+      };
+      inherit
+        jump-to-char
+        toggle-pane
+        zoom
+        ;
+    };
+
+    keymap.mgr.prepend_keymap = [
+      {
+        on = "=";
+        run = "plugin zoom 1";
+        desc = "Zoom in the preview";
+      }
+      {
+        on = "-";
+        run = "plugin zoom -1";
+        desc = "Zoom out the preview";
+      }
+      {
+        on = "T";
+        run = "plugin toggle-pane max-preview";
+        desc = "Maximize or restore the preview";
+      }
+      {
+        on = "F";
+        run = "plugin jump-to-char";
+        desc = "Jump to the next file starting with a character";
+      }
+    ];
+  };
 
   programs.btop = {
     enable = true;

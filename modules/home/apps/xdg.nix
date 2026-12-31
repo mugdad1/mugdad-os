@@ -106,10 +106,12 @@ in {
   # so pythonMetadataCheckPhase matches the derivation version.
   home.packages = with pkgs; [
     (waypaper.overrideAttrs (old: {
-      postPatch = (old.postPatch or "") + ''
-        substituteInPlace waypaper/__main__.py \
-          --replace-fail '__version__ = "2.7"' '__version__ = "2.8"'
-      '';
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          substituteInPlace waypaper/__main__.py \
+            --replace-fail '__version__ = "2.7"' '__version__ = "2.8"'
+        '';
     }))
   ];
 

@@ -4,7 +4,9 @@ Personal NixOS flake for four machines. **Not for public use.** Originally
 forked from [Frost-Phoenix/nixos-config](https://github.com/Frost-Phoenix/nixos-config).
 
 Long-form documentation lives in the wiki: `~/projects/wiki/projects/mugdad-os.md`
-(history and decisions: `~/projects/wiki/decisions.md`).
+(history and decisions: `~/projects/wiki/decisions.md`). In-repo agent notes
+live in `AGENTS.md`, and pins/workarounds with removal conditions live in
+`docs/WORKAROUNDS.md`.
 
 ## Hosts
 
@@ -25,6 +27,9 @@ All four deploy from `main`.
 
 ```
 flake.nix                 # mkHost: hosts/<host>; specialArgs host/inputs/variables
+Justfile                  # just fmt / test / eval-host / build-host / rebuild
+AGENTS.md                 # repo guide for agents and contributors
+docs/WORKAROUNDS.md       # pins, workarounds, and known gaps
 lib/default.nix           # scanPaths — recursive module auto-import
 lib/gruvbox.nix           # palette
 lib/server-index.nix      # grandpa's index page
@@ -39,12 +44,12 @@ hosts/
                           #   seafile.nix, immich.nix, searxng.nix, jitsi.nix, backup.nix,
                           #   hardware-configuration.nix, variables.nix
 modules/
-  core/                   # shared system layer — every host (16 files)
+  core/                   # shared system layer — every host (17 files)
   desktop/                # desktop environment — laptops only (9 files)
   home/                   # home-manager stack — only where variables declare a desktop
     terminal/             # alacritty, cli, dev, fish, glow, lazyvim, shell
     apps/                 # browser, git, gui, homepage, vscodium, xdg
-    desktop/              # theme, osd, swaylock + variables.nix, hyprland/, waybar/, rofi/, swaync/
+    desktop/              # theme, osd, variables.nix, hyprland/ (hyprlock + hypridle), waybar/, rofi/, swaync/
 pkgs/                     # callPackage files: gitea-mirror.nix
 scripts/                  # shell scripts (see import rule 3)
   ac.sh                   # wrapped in modules/core/packages.nix (all hosts)
@@ -99,17 +104,30 @@ cookie-signing key in `hosts/grandpa/searxng.nix`, which is not a credential.
 ## Development
 
 ```bash
-nix develop                  # alejandra, shfmt, stylua, taplo, statix, deadnix, shellcheck, nixd
-nix fmt                      # treefmt (alejandra/shfmt/stylua/taplo)
+just --list                  # recipes and descriptions
+just fmt                     # treefmt (alejandra/shfmt/stylua/taplo)
+just test                    # nix flake check (lint check)
+just eval-host t480s         # evaluate one host without building
+just build-host t480s        # build one host closure without switching
+
+# equivalents:
+nix develop                  # alejandra, just, shfmt, stylua, taplo, statix, deadnix, shellcheck, nixd
+nix fmt
 statix check
-deadnix --fail --exclude 'hosts/*/hardware-configuration.nix'
+deadnix --fail --exclude 'hosts/*/hardware-configuration.nix' .
 nix flake check
 ```
 
-Run these inside `nix develop`: `treefmt` needs `stylua`/`taplo` on `PATH`.
+Run `just fmt` inside `nix develop` (or use `nix develop -c just fmt`):
+`treefmt` needs `stylua`/`taplo` on `PATH`.
 `treefmt.toml` and `statix.toml` exclude the generated
 `hosts/*/hardware-configuration.nix`, because `nixos-generate-config` owns
 their layout.
+
+`~/.config/nvim` is an out-of-store symlink to
+`~/mugdad-os/modules/home/terminal/lazyvim-config`, so LazyVim edits and
+`lazy-lock.json` stay in the repo checkout and hot-reload without a rebuild.
+Edit the repo files, not `~/.config/nvim`.
 
 `install.sh` is a whiptail installer for a fresh machine. It detects the host
 from DMI, rewrites `username`, copies `/etc/nixos/hardware-configuration.nix`

@@ -75,6 +75,13 @@
       note = "lan + tailnet";
     }
     {
+      name = "tandoor";
+      host = "asus";
+      port = "8080";
+      desc = "recipes, self-hosted — web ui + Kitshn mobile client";
+      note = "lan + tailnet";
+    }
+    {
       name = "searxng";
       host = "grandpa";
       port = "8888";

@@ -30,6 +30,7 @@ row states what to remove or revisit so old workarounds do not linger.
 | WA-012 | Victus `usbcore.old_scheme_first=1`, `use_both_schemes=1`, `initial_descriptor_timeout=10000`, `autosuspend=-1` in `hosts/victus/default.nix` | Low-speed devices on the Type-C port fail enumeration on the default path | Drop once the port enumerates those devices with stock kernel params | On a kernel bump or hardware change | active |
 | WA-013 | `LD_PRELOAD` of system SDL 3.4.20 for TLauncher in `hosts/victus/gaming.nix` | Minecraft 26.3's bundled LWJGL ships SDL 3.4.14, whose relative-mouse path stops at screen edges (SDL#16163, fixed 3.4.18) | Drop when Minecraft/LWJGL ships SDL ≥ 3.4.18 | On a Minecraft/LWJGL update | active |
 | WA-014 | TLauncher launches with `-Djava.net.preferIPv6Addresses=true` in `hosts/victus/gaming.nix` | Local DNS resolves IPv6 while the A record is blocked, so preferring IPv6 reaches auth | Drop once local DNS resolves both families or the launcher needs no preference | On a DNS/router change | active |
+| WA-015 | Tandoor's service `UMask` forced to `0027` and nginx gets `SupplementaryGroups=tandoor_recipes` in `hosts/asus/tandoor.nix` | The nixpkgs module forces `0066`, leaving media files `0600` and unreadable by nginx's `/media/` alias | Drop once the module stops forcing `0066` or grows a media permissions/serving option | On a nixpkgs update | active |
 
 ## Known gaps / WIP
 

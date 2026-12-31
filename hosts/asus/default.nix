@@ -98,11 +98,14 @@
   # every server) and answers the LAN as well as loopback. It took this role
   # over from grandpa on 2026-12-03.
   services.blocky.settings.ports.dns = lib.mkForce "0.0.0.0:53";
-  # Answer the house on the Wi-Fi LAN (wlan0) and the tailnet only. Scoping by
-  # interface keeps blocky off any other link; a bare allowedTCPPorts = [53]
-  # opened DNS on every interface.
+  # Answer the house on the LAN and the tailnet only. Scoping by interface
+  # keeps blocky off any other link; a bare allowedTCPPorts = [53] opened DNS
+  # on every interface. The current LAN NIC is the USB Ethernet adapter
+  # enp0s20f0u3; wlan0 is kept for the built-in Wi-Fi if it is ever used.
   networking.firewall.interfaces."wlan0".allowedTCPPorts = [53 80];
   networking.firewall.interfaces."wlan0".allowedUDPPorts = [53];
+  networking.firewall.interfaces."enp0s20f0u3".allowedTCPPorts = [53 80];
+  networking.firewall.interfaces."enp0s20f0u3".allowedUDPPorts = [53];
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [53 80];
   networking.firewall.interfaces."tailscale0".allowedUDPPorts = [53];
 

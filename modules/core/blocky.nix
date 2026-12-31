@@ -30,7 +30,9 @@ _: {
           "forgejo.lan" = "100.92.54.61";
           "gitea.lan" = "100.92.54.61";
           "invidious.lan" = "100.92.54.61";
-          "recipes.lan" = "100.92.54.61";
+          # LAN-only service: family phones on Wi-Fi use the home address,
+          # no Tailscale app required. asus holds 192.168.8.40 by DHCP lease.
+          "recipes.lan" = "192.168.8.40";
           "seafile.lan" = "100.92.132.38";
         };
       };

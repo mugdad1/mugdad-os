@@ -9,8 +9,8 @@
 # As of 2026-12-15 this host runs the Minecraft server plus the services that
 # are pure random I/O: Forgejo, gitea-mirror and Invidious. They were grandpa's
 # worst boot units (96 s, then 87 s at the head of its critical chain) and this
-# box is the only one in the fleet with an SSD. Tandoor Recipes joined them on
-# the same box; Seafile stays on grandpa, where the 1 TB data disk is.
+# box is the only one in the fleet with an SSD. Mealie joined them on the same
+# box; Seafile stays on grandpa, where the 1 TB data disk is.
 #
 # Imports modules/core plus host-local siblings; never modules/desktop.
 {
@@ -30,7 +30,7 @@
     ./forgejo.nix
     ./gitea-mirror.nix
     ./invidious.nix
-    ./tandoor.nix
+    ./mealie.nix
     # Immich + Jitsi removed 2026-12-23 (row 371): Immich deleted forever,
     # Jitsi moved to grandpa (jitsi.nix there). asus focuses on Minecraft.
   ];
@@ -125,15 +125,15 @@
       "invidious.lan" = {
         locations."/".proxyPass = "http://127.0.0.1:8092";
       };
-      "tandoor.lan" = {
-        extraConfig = "client_max_body_size 128M;";
-        locations = {
-          "/media/" = {
-            alias = "/var/lib/tandoor-recipes/media/";
-          };
-          "/" = {
-            proxyPass = "http://127.0.0.1:8080";
-          };
+      "recipes.lan" = {
+        extraConfig = "client_max_body_size 64M;";
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:9000";
+          proxyWebsockets = true;
+          extraConfig = ''
+            proxy_buffering off;
+            proxy_read_timeout 300s;
+          '';
         };
       };
     };

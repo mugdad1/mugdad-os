@@ -30,7 +30,7 @@ _: {
           "forgejo.lan" = "100.92.54.61";
           "gitea.lan" = "100.92.54.61";
           "invidious.lan" = "100.92.54.61";
-          "tandoor.lan" = "100.92.54.61";
+          "recipes.lan" = "100.92.54.61";
           "seafile.lan" = "100.92.132.38";
         };
       };

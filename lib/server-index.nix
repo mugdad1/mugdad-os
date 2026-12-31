@@ -75,10 +75,10 @@
       note = "lan + tailnet";
     }
     {
-      name = "tandoor";
+      name = "recipes";
       host = "asus";
-      port = "8080";
-      desc = "recipes, self-hosted — web ui + Kitshn mobile client";
+      port = "9000";
+      desc = "family recipe box — photos, ingredients, steps, WhatsApp share";
       note = "lan + tailnet";
     }
     {

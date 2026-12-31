@@ -25,7 +25,7 @@
   sources = [
     "/srv/backup/server/seafile/data" # Seafile libraries (MySQL is dumped separately)
     "/srv/backup/server/immich/upload" # Immich photos (Postgres is dumped separately)
-    "/srv/backup/server/asus" # pulled: forgejo, gitea-mirror, tandoor-recipes, /etc/invidious
+    "/srv/backup/server/asus" # pulled: forgejo, gitea-mirror, mealie, /etc/invidious
     "/etc/seafile" # seafile.env holds the MariaDB and admin passwords
     "/etc/machine-id"
     "/etc/ssh"
@@ -98,10 +98,11 @@
       echo "  skip (container down): immich dump"
     fi
 
-    # Forgejo, gitea-mirror and Invidious live on asus since 2026-12-15. Pull
-    # their state over the tailnet first, so this job is still the only copy of
-    # the fleet's git server. It runs as `mugdad` because root has no key for
-    # asus; root tar on both ends is what preserves numeric owners.
+    # Forgejo, gitea-mirror, Mealie and Invidious live on asus since
+    # 2026-12-15. Pull their state over the tailnet first, so this job is still
+    # the only copy of the fleet's git server. It runs as `mugdad` because root
+    # has no key for asus; root tar on both ends is what preserves numeric
+    # owners.
     ASUS_MIRROR=/srv/backup/server/asus
     mkdir -p "$ASUS_MIRROR/var-lib" "$ASUS_MIRROR/etc"
     if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
@@ -117,30 +118,26 @@
       RC=1
     fi
 
-    # Tandoor Recipes — media and the generated SECRET_KEY env file are on
-    # asus; its PostgreSQL database gets a logical dump, never a raw copy of
-    # the cluster directory.
+    # Mealie — recipe images and its SQLite database live on asus; pull the
+    # data directory, then take a consistent .backup of the mirrored SQLite
+    # file into this run's dump directory.
     if sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
-      asus.tailbc99bb.ts.net 'sudo test -d /var/lib/tandoor-recipes'; then
+      asus.tailbc99bb.ts.net 'sudo test -d /var/lib/mealie'; then
       if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
-        asus.tailbc99bb.ts.net 'sudo tar -C /var/lib -cf - tandoor-recipes' \
+        asus.tailbc99bb.ts.net 'sudo tar -C /var/lib -cf - mealie' \
         | tar -C "$ASUS_MIRROR/var-lib" -xpf -; then
-        echo "backup: tandoor-recipes pull from asus failed (snapshot is stale)" >&2
+        echo "backup: mealie pull from asus failed (snapshot is stale)" >&2
         RC=1
       fi
-      TANDOOR_SQL="$NEW/dump/tandoor.sql"
-      if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
-        asus.tailbc99bb.ts.net \
-        'sudo -u postgres /run/current-system/sw/bin/pg_dump --clean --if-exists tandoor_recipes' \
-        > "$TANDOOR_SQL.tmp" 2> /dev/null || [ ! -s "$TANDOOR_SQL.tmp" ]; then
-        rm -f "$TANDOOR_SQL.tmp"
-        echo "backup: tandoor database dump failed" >&2
-        RC=1
-      else
-        mv "$TANDOOR_SQL.tmp" "$TANDOOR_SQL"
+      if [ -f "$ASUS_MIRROR/var-lib/mealie/mealie.db" ]; then
+        if ! sqlite3 "$ASUS_MIRROR/var-lib/mealie/mealie.db" \
+          ".backup '$NEW/dump/mealie.db'"; then
+          echo "backup: mealie.db backup failed" >&2
+          RC=1
+        fi
       fi
     else
-      echo "  skip (not deployed yet): tandoor-recipes"
+      echo "  skip (not deployed yet): mealie"
     fi
 
     # Forgejo — .backup, never cp: a copy of a live SQLite file can be torn.

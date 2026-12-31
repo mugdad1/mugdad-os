@@ -16,7 +16,7 @@ All four deploy from `main`.
 | --- | --- | --- |
 | `victus` | Daily laptop — Cinnamon + Hyprland, home-manager, Intel iGPU + RTX 3050 | HP Victus 15, i5-12500H |
 | `t480s` | Second laptop — Cinnamon + Hyprland, home-manager, Intel iGPU only | ThinkPad T480s |
-| `asus` | Headless server — Minecraft Forge 26.3 + Geyser/relay, Forgejo, gitea-mirror, Invidious, Tandoor Recipes, blocky, router reboot timer | ASUS X509, i3-8xxxU |
+| `asus` | Headless server — Minecraft Forge 26.3 + Geyser/relay, Forgejo, gitea-mirror, Invidious, Mealie, blocky, router reboot timer | ASUS X509, i3-8xxxU |
 | `grandpa` | Headless server — Seafile, Immich, SearXNG, Jitsi, nginx, blocky, Docker | Custom i3-2120 |
 
 `grandpa` imports `modules/core` only: no desktop, no home-manager. Its
@@ -38,7 +38,7 @@ hosts/
   t480s/                  # default.nix, hardware-configuration.nix, variables.nix
   asus/                   # default.nix, packages.nix, minecraft.nix,
                           #   minecraft-backup.nix, router-reboot.nix, forgejo.nix, gitea-mirror.nix,
-                          #   invidious.nix, invidious-sql/, tandoor.nix, hardware-configuration.nix,
+                          #   invidious.nix, invidious-sql/, mealie.nix, hardware-configuration.nix,
                           #   variables.nix
   grandpa/                # default.nix, packages.nix, overrides.nix, services.nix,
                           #   seafile.nix, immich.nix, searxng.nix, jitsi.nix, backup.nix,

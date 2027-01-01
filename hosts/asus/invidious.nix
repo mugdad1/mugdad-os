@@ -62,6 +62,9 @@
             https_only: false
             default_user_preferences:
               local: true
+              # The classic DASH player still gets 403 from YouTube; SABR
+              # (2026-12-14 build) plays without a PO token.
+              quality: sabr
         healthcheck:
           test: wget -nv --tries=1 --spider http://127.0.0.1:3000/api/v1/stats || exit 1
           interval: 30s

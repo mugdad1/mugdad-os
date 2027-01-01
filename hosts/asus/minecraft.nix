@@ -1,4 +1,4 @@
-# Minecraft Forge 26.3 (Forge 66.1.9) server.
+# Minecraft Forge 26.3 (Forge 66.1.14) server.
 #
 # Runs on asus since 2026-12-06: the i3-8xxxU is roughly twice the per-core
 # speed of grandpa's i3-2120 and the world lives on an SSD. Players reach it
@@ -14,12 +14,12 @@
 # -XX:+UseCompactObjectHeaders, which only exists on modern JDKs.
 {pkgs, ...}: let
   mcVersion = "26.3";
-  forgeVersion = "66.1.9";
+  forgeVersion = "66.1.14";
   dataDir = "/var/lib/minecraft";
 
   installer = pkgs.fetchurl {
     url = "https://maven.minecraftforge.net/net/minecraftforge/forge/${mcVersion}-${forgeVersion}/forge-${mcVersion}-${forgeVersion}-installer.jar";
-    hash = "sha256-joZ5imRFTGJU7f58XWcHJJqeS4kZC15A1ZqTypAUOzE=";
+    hash = "sha256-LSxGaXjm1ASXzGI31q7rNOWflLxC67pR/IloeMbpT8E=";
   };
 
   # Managed declaratively: rewritten on every start.

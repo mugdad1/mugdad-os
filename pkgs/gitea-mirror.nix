@@ -11,8 +11,8 @@
   src = fetchFromGitHub {
     owner = "RayLabsHQ";
     repo = "gitea-mirror";
-    rev = "0759db80d3b7aa55b84b00c4e7f3fc6c23d7f914";
-    sha256 = "sha256-t21op5pwWdBajyC6dqvKg/HeKIebQtuApTnrQ/aeh5k=";
+    rev = "7cadf66671e4e0aff3254efb6ed21a989b293f04";
+    sha256 = "sha256-zEC06TzXUcGySoL3Gva9TUOV/ajpRBm1fu22zsWK9mk=";
   };
 
   nodeModules = stdenv.mkDerivation {
@@ -36,12 +36,12 @@
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
     # Registry tarballs are not content-stable; refresh when bun install drifts.
-    outputHash = "sha256-X5jx/aR43znbtt3tpHcbwCuxXkHdq+AM0nDemeW1Fv0=";
+    outputHash = "sha256-wICJ0zjqanOA2+aEY9wi4qKdkP2oyeO5/SuaKanJJ5E=";
   };
 in
   stdenv.mkDerivation {
     pname = "gitea-mirror";
-    version = "3.14.1";
+    version = "3.102.1";
     inherit src;
     nativeBuildInputs = [bun];
 

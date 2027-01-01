@@ -5,10 +5,11 @@
 # Hardlink snapshots, not restic: the payload is ~10 GB, so dedupe buys
 # little, and there is no passphrase to lose. A snapshot restores with `cp`.
 #
-# Caveat, stated plainly: this drive now also holds the live service data
-# (/srv/backup/server), so these snapshots protect against mistakes, bad
-# migrations and deleted files — not against the drive itself failing. They
-# are version history, not an off-device copy.
+# This drive also holds the live service data (/srv/backup/server), so these
+# snapshots alone would not survive the drive failing. The latest complete
+# snapshot is therefore mirrored to asus's otherwise-idle 500 GB HDD
+# (/srv/storage/backups/grandpa/latest) after every successful run. That is an
+# off-disk copy for both hosts, though both disks are still in the same house.
 #
 # The dumps come first and the files second: a logical dump is consistent, a
 # live copy of MariaDB's ibdata is not.
@@ -39,6 +40,12 @@
   # Built as Nix, not exported: the script indexes this as a shell array, and
   # an exported string would expand to a single word.
   sourcesArray = builtins.concatStringsSep " " (map (s: "\"${s}\"") sources);
+
+  # ssh as mugdad (root has no key for asus), for use as rsync's -e command.
+  asusSsh = pkgs.writeShellScript "asus-ssh" ''
+    exec ${pkgs.sudo}/bin/sudo -u mugdad -H ${pkgs.openssh}/bin/ssh \
+      -o BatchMode=yes -o ConnectTimeout=15 "$@"
+  '';
 
   script = pkgs.writeShellScript "backup-daily" ''
     set -uo pipefail
@@ -244,7 +251,15 @@
         sort |
         head -n -"$KEEP" |
         xargs -r rm -rf
-      echo "$(date '+%F %T') backup: $STAMP ok"
+      # Off-disk mirror onto asus's 500 GB HDD: only the latest complete
+      # snapshot, not version history (that stays here).
+      if rsync -aH --delete -e "${asusSsh}" --rsync-path="sudo -n rsync" \
+        "$NEW/" asus.tailbc99bb.ts.net:/srv/storage/backups/grandpa/latest/; then
+        echo "$(date '+%F %T') backup: $STAMP ok"
+      else
+        echo "backup: off-disk copy to asus failed" >&2
+        RC=1
+      fi
     else
       echo "$(date '+%F %T') backup: $STAMP INCOMPLETE (kept, not linked as latest)" >&2
     fi

@@ -74,6 +74,14 @@
     options = ["nofail" "x-systemd.device-timeout=10"];
   };
 
+  # Off-disk copy of grandpa's snapshot (pushed by grandpa's backup-daily), so
+  # a failure of grandpa's 1 TB platter does not take the fleet backups with
+  # it. Lives beside asus's own Minecraft world backups on the 500 GB disk.
+  systemd.tmpfiles.rules = [
+    "d /srv/storage/backups 0755 root root -"
+    "d /srv/storage/backups/grandpa 0755 root root -"
+  ];
+
   # Invidious is the only containerised thing here, and its images plus the
   # PostgreSQL volume live on the root SSD; data-root stays at the default
   # /var/lib/docker rather than grandpa's 1 TB data disk.
@@ -175,5 +183,6 @@
   # ./packages.nix, which mirrors grandpa's server set.
   environment.systemPackages = with pkgs; [
     iw
+    rsync
   ];
 }

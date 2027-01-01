@@ -120,7 +120,7 @@ in {
   systemd.services.geyser-lan-relay = {
     description = "Forward Geyser LAN discovery replies to Tailscale peers (UDP 7551)";
     wantedBy = ["multi-user.target"];
-    wants = ["geyser.service"];
+    wants = ["geyser.service" "network-online.target"];
     after = ["geyser.service" "network-online.target"];
     serviceConfig = {
       Type = "simple";

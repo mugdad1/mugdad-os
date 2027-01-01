@@ -39,7 +39,7 @@
         networks: [seafile-net]
 
       seafile:
-        image: seafileltd/seafile-mc:12.0-latest
+        image: seafileltd/seafile-mc:13.0-latest
         container_name: seafile
         restart: unless-stopped
         # Docker writes its own DNAT rules and bypasses the NixOS firewall, so
@@ -65,15 +65,22 @@
           retries: 3
           start_period: 120s
         environment:
-          DB_HOST: db
-          DB_ROOT_PASSWD: ''${SEAFILE_DB_PASSWORD}
-          DB_PASSWORD: ''${SEAFILE_MYSQL_DB_PASSWORD}
+          SEAFILE_MYSQL_DB_HOST: db
+          SEAFILE_MYSQL_DB_USER: seafile
+          SEAFILE_MYSQL_DB_PASSWORD: ''${SEAFILE_MYSQL_DB_PASSWORD}
+          INIT_SEAFILE_MYSQL_ROOT_PASSWORD: ''${SEAFILE_DB_PASSWORD}
           JWT_PRIVATE_KEY: ''${JWT_PRIVATE_KEY}
           TIME_ZONE: Asia/Riyadh
           INIT_SEAFILE_ADMIN_EMAIL: mugdad02@tutamail.com
           INIT_SEAFILE_ADMIN_PASSWORD: ''${SEAFILE_ADMIN_PASSWORD}
           SEAFILE_SERVER_HOSTNAME: ${variables.tailnetIP}:${toString port}
           SEAFILE_SERVER_PROTOCOL: http
+          CACHE_PROVIDER: memcached
+          MEMCACHED_HOST: memcached
+          MEMCACHED_PORT: "11211"
+          ENABLE_NOTIFICATION_SERVER: "false"
+          ENABLE_SEAFILE_AI: "false"
+          ENABLE_FACE_RECOGNITION: "false"
           ENABLE_SEADOC: "false"
         depends_on: [db, memcached]
         networks: [seafile-net]

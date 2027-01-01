@@ -103,14 +103,65 @@
     # the only copy of the fleet's git server. It runs as `mugdad` because root
     # has no key for asus; root tar on both ends is what preserves numeric
     # owners.
+    #
+    # SQLite databases are NOT copied as raw files: they run in WAL mode and
+    # change under tar ("file changed as we read it"). Tar excludes the live
+    # db/-wal/-shm files and only exit >= 2 is fatal, and a consistent
+    # `.backup` is streamed from asus into $NEW/dump instead.
     ASUS_MIRROR=/srv/backup/server/asus
     mkdir -p "$ASUS_MIRROR/var-lib" "$ASUS_MIRROR/etc"
-    if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
-      asus.tailbc99bb.ts.net 'sudo tar -C /var/lib -cf - forgejo gitea-mirror' \
-      | tar -C "$ASUS_MIRROR/var-lib" -xpf -; then
+
+    # $1 remote db path, $2 local dump path. sqlite3 .backup on the live host
+    # handles WAL, and quick_check proves the streamed copy is readable.
+    backup_asus_sqlite() {
+      local remote_db="$1" out="$2"
+      # asus' login shell is fish, so feed a small bash script to `bash -s`.
+      if printf '%s\n' \
+          'set -e' \
+          't=$(mktemp)' \
+          "trap 'rm -f \"\$t\"' EXIT" \
+          "sudo -n sqlite3 '$remote_db' \".backup \$t\"" \
+          'cat "$t"' \
+        | sudo -u mugdad -H ssh -o BatchMode=yes -o ConnectTimeout=15 \
+          asus.tailbc99bb.ts.net 'sudo -n bash -s' > "$out.tmp"; then
+        if [ -s "$out.tmp" ] \
+          && [ "$(sqlite3 "$out.tmp" 'pragma quick_check;')" = "ok" ]; then
+          mv "$out.tmp" "$out"
+          return
+        fi
+      fi
+      rm -f "$out.tmp"
+      echo "backup: $remote_db dump from asus failed" >&2
+      RC=1
+    }
+
+    # exit 1 from tar just means a non-database file changed while reading
+    # live state; only exit 2 (fatal) or a failed local extract is an error.
+    sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
+      asus.tailbc99bb.ts.net 'sudo tar -C /var/lib \
+        --exclude=forgejo/data/forgejo.db \
+        --exclude=forgejo/data/forgejo.db-wal \
+        --exclude=forgejo/data/forgejo.db-shm \
+        --exclude=gitea-mirror/gitea-mirror.db \
+        --exclude=gitea-mirror/gitea-mirror.db-wal \
+        --exclude=gitea-mirror/gitea-mirror.db-shm \
+        -cf - forgejo gitea-mirror' \
+      | tar -C "$ASUS_MIRROR/var-lib" -xpf -
+    ps=("''${PIPESTATUS[@]}")
+    if [ "''${ps[0]}" -gt 1 ] || [ "''${ps[1]}" -ne 0 ]; then
       echo "backup: forgejo/gitea-mirror pull from asus failed (snapshot is stale)" >&2
       RC=1
+    elif [ "''${ps[0]}" -eq 1 ]; then
+      echo "  note: some forgejo/gitea-mirror files changed while reading (live data)"
     fi
+    # Drop stale raw copies left in the mirror by older runs.
+    rm -f "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db" \
+      "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db-wal" \
+      "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db-shm" \
+      "$ASUS_MIRROR/var-lib/gitea-mirror/gitea-mirror.db" \
+      "$ASUS_MIRROR/var-lib/gitea-mirror/gitea-mirror.db-wal" \
+      "$ASUS_MIRROR/var-lib/gitea-mirror/gitea-mirror.db-shm"
+
     if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
       asus.tailbc99bb.ts.net 'sudo tar -C /etc -cf - invidious' \
       | tar -C "$ASUS_MIRROR/etc" -xpf -; then
@@ -118,45 +169,34 @@
       RC=1
     fi
 
-    # Mealie — recipe images and its SQLite database live on asus; pull the
-    # data directory, then take a consistent .backup of the mirrored SQLite
-    # file into this run's dump directory.
+    backup_asus_sqlite /var/lib/forgejo/data/forgejo.db "$NEW/dump/forgejo.db"
+    backup_asus_sqlite /var/lib/gitea-mirror/gitea-mirror.db "$NEW/dump/gitea-mirror.db"
+
+    # Mealie — recipe images and its SQLite database live on asus under
+    # /var/lib/private/mealie; /var/lib/mealie is a symlink that tar stored as
+    # a symlink, so its contents were silently skipped before. Pull the real
+    # directory (replacing the stale symlink) and stream a .backup of the db.
     if sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
-      asus.tailbc99bb.ts.net 'sudo test -d /var/lib/mealie'; then
-      if ! sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
-        asus.tailbc99bb.ts.net 'sudo tar -C /var/lib -cf - mealie' \
-        | tar -C "$ASUS_MIRROR/var-lib" -xpf -; then
+      asus.tailbc99bb.ts.net 'sudo test -d /var/lib/private/mealie'; then
+      rm -rf "$ASUS_MIRROR/var-lib/mealie"
+      sudo -u mugdad -H ssh -n -o BatchMode=yes -o ConnectTimeout=15 \
+        asus.tailbc99bb.ts.net 'sudo tar -C /var/lib/private \
+          --exclude=mealie/mealie.db \
+          --exclude=mealie/mealie.db-wal \
+          --exclude=mealie/mealie.db-shm \
+          --exclude=mealie/mealie.log \
+          -cf - mealie' \
+        | tar -C "$ASUS_MIRROR/var-lib" -xpf -
+      ps=("''${PIPESTATUS[@]}")
+      if [ "''${ps[0]}" -gt 1 ] || [ "''${ps[1]}" -ne 0 ]; then
         echo "backup: mealie pull from asus failed (snapshot is stale)" >&2
         RC=1
+      elif [ "''${ps[0]}" -eq 1 ]; then
+        echo "  note: some mealie files changed while reading (live data)"
       fi
-      if [ -f "$ASUS_MIRROR/var-lib/mealie/mealie.db" ]; then
-        if ! sqlite3 "$ASUS_MIRROR/var-lib/mealie/mealie.db" \
-          ".backup '$NEW/dump/mealie.db'"; then
-          echo "backup: mealie.db backup failed" >&2
-          RC=1
-        fi
-      fi
+      backup_asus_sqlite /var/lib/private/mealie/mealie.db "$NEW/dump/mealie.db"
     else
       echo "  skip (not deployed yet): mealie"
-    fi
-
-    # Forgejo — .backup, never cp: a copy of a live SQLite file can be torn.
-    if [ -f "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db" ]; then
-      if ! sqlite3 "$ASUS_MIRROR/var-lib/forgejo/data/forgejo.db" \
-        ".backup '$NEW/dump/forgejo.db'"; then
-        echo "backup: forgejo.db backup failed" >&2
-        RC=1
-      fi
-    fi
-
-    # gitea-mirror — same SQLite rule; the repos themselves are on GitHub, so
-    # this is the config (and the token in env) that would otherwise be retyped.
-    if [ -f "$ASUS_MIRROR/var-lib/gitea-mirror/gitea-mirror.db" ]; then
-      if ! sqlite3 "$ASUS_MIRROR/var-lib/gitea-mirror/gitea-mirror.db" \
-        ".backup '$NEW/dump/gitea-mirror.db'"; then
-        echo "backup: gitea-mirror.db backup failed" >&2
-        RC=1
-      fi
     fi
 
     # Invidious' postgres volume is copied as raw files in the mirror and is

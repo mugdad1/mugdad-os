@@ -39,7 +39,7 @@
         networks: [seafile-net]
 
       seafile:
-        image: seafileltd/seafile-mc:latest
+        image: seafileltd/seafile-mc:12.0-latest
         container_name: seafile
         restart: unless-stopped
         # Docker writes its own DNAT rules and bypasses the NixOS firewall, so
@@ -67,10 +67,14 @@
         environment:
           DB_HOST: db
           DB_ROOT_PASSWD: ''${SEAFILE_DB_PASSWORD}
+          DB_PASSWORD: ''${SEAFILE_MYSQL_DB_PASSWORD}
+          JWT_PRIVATE_KEY: ''${JWT_PRIVATE_KEY}
           TIME_ZONE: Asia/Riyadh
-          SEAFILE_ADMIN_EMAIL: mugdad02@tutamail.com
-          SEAFILE_ADMIN_PASSWORD: ''${SEAFILE_ADMIN_PASSWORD}
+          INIT_SEAFILE_ADMIN_EMAIL: mugdad02@tutamail.com
+          INIT_SEAFILE_ADMIN_PASSWORD: ''${SEAFILE_ADMIN_PASSWORD}
           SEAFILE_SERVER_HOSTNAME: ${variables.tailnetIP}:${toString port}
+          SEAFILE_SERVER_PROTOCOL: http
+          ENABLE_SEADOC: "false"
         depends_on: [db, memcached]
         networks: [seafile-net]
 
@@ -102,8 +106,11 @@ in {
       if [ ! -f /etc/seafile/seafile.env ]; then
         umask 077
         db_pass=$(openssl rand -hex 24)
+        db_user_pass=$(openssl rand -hex 24)
         admin_pass=$(openssl rand -base64 18 | tr -d '/+=')
-        printf 'SEAFILE_DB_PASSWORD=%s\nSEAFILE_ADMIN_PASSWORD=%s\n' "$db_pass" "$admin_pass" > /etc/seafile/seafile.env
+        jwt_key=$(openssl rand -hex 24)
+        printf 'SEAFILE_DB_PASSWORD=%s\nSEAFILE_ADMIN_PASSWORD=%s\nSEAFILE_MYSQL_DB_PASSWORD=%s\nJWT_PRIVATE_KEY=%s\n' \
+          "$db_pass" "$admin_pass" "$db_user_pass" "$jwt_key" > /etc/seafile/seafile.env
         echo "Seafile: generated credentials at /etc/seafile/seafile.env (0600)"
       fi
       set -a

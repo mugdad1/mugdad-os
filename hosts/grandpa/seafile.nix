@@ -39,7 +39,7 @@
         networks: [seafile-net]
 
       seafile:
-        image: seafileltd/seafile-mc:13.0-latest
+        image: seafileltd/seafile-mc:14.0-latest
         container_name: seafile
         restart: unless-stopped
         # Docker writes its own DNAT rules and bypasses the NixOS firewall, so

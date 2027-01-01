@@ -27,7 +27,10 @@
 
     services:
       invidious:
-        image: quay.io/invidious/invidious:2.20261114.0
+        # Newest upstream build (master, 2026-12-14): adds the SABR player
+        # (PR #5814) and the /videoplayback SSRF fix (CVE-2026-141315).
+        # `latest` still points at the older 2026-11-14 release.
+        image: quay.io/invidious/invidious:2026.12.14-1ee5530
         container_name: invidious
         restart: unless-stopped
         # Published on every interface on purpose (his call, 2026-12-15): this

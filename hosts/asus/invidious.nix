@@ -13,6 +13,15 @@
 # files and init script into postgres, so both are vendored from the pinned tag
 # under ./invidious-sql instead of cloning the repo on the host.
 #
+# Companion is built locally from vendored source (./invidious-companion-src,
+# upstream PR #417, commit 2c5172d) instead of pulling the 2026.11.27 image.
+# That build's PO token validation can't succeed (invidious-companion#413), so
+# it never leaves the startup state and the API returns no formats. PR #417
+# asks YouTube as the VISIONOS client for plain adaptive URLs that need no PO
+# token and stay valid past the first minute; with PO token generation turned
+# off we don't block on the broken validation. Drop the local build and switch
+# back to the Quay image once upstream ships a fix.
+#
 # No `logging.options` here: upstream's example assumes the json-file driver,
 # but this host's daemon logs to journald, which rejects max-size/max-file.
 #
@@ -77,11 +86,17 @@
             condition: service_started
 
       companion:
-        image: quay.io/invidious/invidious-companion:2026.11.27-2476628
+        # Built by invidious-companion-image.service from ./invidious-companion-src.
+        image: invidious-companion:2026.12.16-2c5172d
+        pull_policy: never
         container_name: companion
         restart: unless-stopped
         environment:
           SERVER_SECRET_KEY: ''${INVIDIOUS_COMPANION_KEY}
+          # PO token validation is broken upstream (#413); visionOS URLs don't
+          # need a token, and leaving the job on would keep tokenMinter unset
+          # so every player request returns "Companion is starting".
+          JOBS_YOUTUBE_SESSION_PO_TOKEN_ENABLED: "false"
         volumes:
           - companioncache:/var/tmp/youtubei.js:rw
         cap_drop:
@@ -129,10 +144,38 @@ in {
   environment.etc."invidious/sql".source = sqlDir;
   environment.etc."invidious/init-invidious-db.sh".source = sqlDir + "/init-invidious-db.sh";
 
+  systemd.services.invidious-companion-image = {
+    description = "Build locally patched Invidious companion image";
+    wantedBy = ["multi-user.target"];
+    after = ["docker.service"];
+    requires = ["docker.service"];
+    path = [pkgs.docker pkgs.coreutils];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      image=invidious-companion:2026.12.16-2c5172d
+      if docker image inspect "$image" > /dev/null 2>&1; then
+        exit 0
+      fi
+      work=$(mktemp -d)
+      trap 'rm -rf "$work"' EXIT
+      cp -r ${./invidious-companion-src}/. "$work/"
+      docker build -t "$image" "$work"
+    '';
+  };
+
   systemd.services.invidious = {
     description = "Invidious + companion + PostgreSQL (Docker Compose)";
     wantedBy = ["multi-user.target"];
-    after = ["docker.service" "network-online.target" "tailscaled.service"];
+    requires = ["invidious-companion-image.service"];
+    after = [
+      "docker.service"
+      "network-online.target"
+      "tailscaled.service"
+      "invidious-companion-image.service"
+    ];
     wants = ["docker.service" "network-online.target"];
     path = [pkgs.docker pkgs.openssl pkgs.coreutils pkgs.iproute2];
     serviceConfig = {

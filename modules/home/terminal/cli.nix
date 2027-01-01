@@ -217,11 +217,8 @@ in {
         package = full-border;
         setup = true;
       };
-      smart-filter = {
-        package = smart-filter;
-        setup = true;
-      };
       inherit
+        smart-filter
         jump-to-char
         toggle-pane
         zoom

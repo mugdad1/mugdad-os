@@ -66,8 +66,12 @@
           start_period: 120s
         environment:
           SEAFILE_MYSQL_DB_HOST: db
+          SEAFILE_MYSQL_DB_PORT: "3306"
           SEAFILE_MYSQL_DB_USER: seafile
           SEAFILE_MYSQL_DB_PASSWORD: ''${SEAFILE_MYSQL_DB_PASSWORD}
+          SEAFILE_MYSQL_DB_CCNET_DB_NAME: ccnet_db
+          SEAFILE_MYSQL_DB_SEAFILE_DB_NAME: seafile_db
+          SEAFILE_MYSQL_DB_SEAHUB_DB_NAME: seahub_db
           INIT_SEAFILE_MYSQL_ROOT_PASSWORD: ''${SEAFILE_DB_PASSWORD}
           JWT_PRIVATE_KEY: ''${JWT_PRIVATE_KEY}
           TIME_ZONE: Asia/Riyadh

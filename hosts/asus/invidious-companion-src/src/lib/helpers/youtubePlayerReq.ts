@@ -41,6 +41,14 @@ function callWatchEndpoint(
     );
 }
 
+const VISIONOS_UA =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
+// visionOS experiment flagged by fexp=52227522 signs URLs that return 403 for
+// byte ranges past the first ~1 MiB, so playback starting after that stalls.
+// The experiment bucket changes with the visitor id (roughly half are clean);
+// retry with a fresh visitor id until the URLs are unrestricted.
+const RANGE_LIMITING_FEXP = "52227522";
+
 // visionOS client (as yt-dlp 2026.12): returns plain googlevideo URLs that need neither
 // a PO token nor JS deciphering, and that stay valid past the initial playback window (seeking).
 // Every format must carry a plain URL: visionOS formats are used without
@@ -48,6 +56,18 @@ function callWatchEndpoint(
 function hasOnlyPlainUrls(formats: unknown): boolean {
     return Array.isArray(formats) && formats.length > 0 &&
         formats.every((f) => typeof f?.url === "string");
+}
+
+function hasRangeLimitedFormats(formats: {url?: unknown}[]): boolean {
+    return formats.some((format) => {
+        if (typeof format?.url !== "string") return true;
+        try {
+            const fexp = new URL(format.url).searchParams.get("fexp") ?? "";
+            return fexp.split(",").includes(RANGE_LIMITING_FEXP);
+        } catch {
+            return true;
+        }
+    });
 }
 
 // One configured fetch client per config, kept across requests so proxy
@@ -62,6 +82,26 @@ function getVisionosFetch(config: Config) {
     return visionosFetch;
 }
 
+async function fetchVisionosVisitorData(
+    fetchClient: ReturnType<typeof getVisionosFetch>,
+): Promise<string> {
+    try {
+        const res = await fetchClient("https://www.youtube.com/", {
+            headers: {
+                "Accept-Language": "en-US,en;q=0.9",
+                "User-Agent": VISIONOS_UA,
+            },
+            signal: AbortSignal.timeout(10000),
+        });
+        if (!res.ok) return "";
+        const html = await res.text();
+        const match = html.match(/"visitorData":"([^"]+)"/);
+        return match ? match[1] : "";
+    } catch {
+        return "";
+    }
+}
+
 type VisionosPlayerData = {
     streamingData: { adaptiveFormats: { __plain?: boolean }[] };
     [key: string]: unknown;
@@ -72,53 +112,67 @@ async function visionosPlayerReq(
     videoId: string,
     config: Config,
 ): Promise<VisionosPlayerData | null> {
+    // configured client: honours networking.proxy / ipv6_block
+    const fetchClient = getVisionosFetch(config);
+    let visitorData = innertubeClient.session.context.client.visitorData ?? "";
     try {
-        const visitorData =
-            innertubeClient.session.context.client.visitorData ?? "";
-        // configured client: honours networking.proxy / ipv6_block
-        const fetchClient = getVisionosFetch(config);
-        const res = await fetchClient(
-            "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-YouTube-Client-Name": "101",
-                    "X-YouTube-Client-Version": "1.02",
-                    "X-Goog-Visitor-Id": visitorData,
-                    "User-Agent":
-                        "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
-                    "Origin": "https://www.youtube.com",
-                },
-                body: JSON.stringify({
-                    context: {
-                        client: {
-                            clientName: "VISIONOS",
-                            clientVersion: "1.02",
-                            deviceMake: "Apple",
-                            deviceModel: "RealityDevice17,1",
-                            osName: "visionOS",
-                            osVersion: "26.5.23O471",
-                            hl: "en",
-                            visitorData,
-                        },
+        for (let attempt = 1; attempt <= 6; attempt++) {
+            if (attempt > 1) {
+                const freshVisitorData = await fetchVisionosVisitorData(
+                    fetchClient,
+                );
+                if (!freshVisitorData) continue;
+                visitorData = freshVisitorData;
+            }
+            const res = await fetchClient(
+                "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-YouTube-Client-Name": "101",
+                        "X-YouTube-Client-Version": "1.02",
+                        "X-Goog-Visitor-Id": visitorData,
+                        "User-Agent": VISIONOS_UA,
+                        "Origin": "https://www.youtube.com",
                     },
-                    videoId,
-                    contentCheckOk: true,
-                    racyCheckOk: true,
-                }),
-                signal: AbortSignal.timeout(10000),
-            },
-        );
-        if (!res.ok) return null;
-        const data = await res.json();
-        const adaptiveFormats = data?.streamingData?.adaptiveFormats;
-        if (
-            data?.playabilityStatus?.status !== "OK" ||
-            !hasOnlyPlainUrls(adaptiveFormats)
-        ) return null;
-        for (const format of adaptiveFormats) format.__plain = true;
-        return data;
+                    body: JSON.stringify({
+                        context: {
+                            client: {
+                                clientName: "VISIONOS",
+                                clientVersion: "1.02",
+                                deviceMake: "Apple",
+                                deviceModel: "RealityDevice17,1",
+                                osName: "visionOS",
+                                osVersion: "26.5.23O471",
+                                hl: "en",
+                                visitorData,
+                            },
+                        },
+                        videoId,
+                        contentCheckOk: true,
+                        racyCheckOk: true,
+                    }),
+                    signal: AbortSignal.timeout(10000),
+                },
+            );
+            if (!res.ok) continue;
+            const data = await res.json();
+            const adaptiveFormats = data?.streamingData?.adaptiveFormats;
+            if (
+                data?.playabilityStatus?.status !== "OK" ||
+                !hasOnlyPlainUrls(adaptiveFormats)
+            ) continue;
+            if (hasRangeLimitedFormats(adaptiveFormats)) {
+                console.log(
+                    "[WARNING] visionOS URLs limit byte ranges (fexp 52227522); retrying with a fresh visitor",
+                );
+                continue;
+            }
+            for (const format of adaptiveFormats) format.__plain = true;
+            return data;
+        }
+        return null;
     } catch (err) {
         console.log("[WARNING] visionOS player request failed", err);
         return null;

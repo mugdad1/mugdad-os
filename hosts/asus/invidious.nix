@@ -19,8 +19,11 @@
 # it never leaves the startup state and the API returns no formats. PR #417
 # asks YouTube as the VISIONOS client for plain adaptive URLs that need no PO
 # token and stay valid past the first minute; with PO token generation turned
-# off we don't block on the broken validation. Drop the local build and switch
-# back to the Quay image once upstream ships a fix.
+# off we don't block on the broken validation. On top of PR #417, the local
+# patch retries the visionOS request with a fresh visitor id when YouTube puts
+# the URLs in experiment fexp=52227522, which 403s byte ranges past ~1 MiB.
+# Drop the local build and switch back to the Quay image once upstream ships a
+# fix (and no longer assigns that experiment).
 #
 # No `logging.options` here: upstream's example assumes the json-file driver,
 # but this host's daemon logs to journald, which rejects max-size/max-file.
@@ -87,7 +90,7 @@
 
       companion:
         # Built by invidious-companion-image.service from ./invidious-companion-src.
-        image: invidious-companion:2026.12.16-2c5172d
+        image: invidious-companion:2026.12.16-2c5172d-r2
         pull_policy: never
         container_name: companion
         restart: unless-stopped
@@ -155,7 +158,7 @@ in {
       RemainAfterExit = true;
     };
     script = ''
-      image=invidious-companion:2026.12.16-2c5172d
+      image=invidious-companion:2026.12.16-2c5172d-r2
       if docker image inspect "$image" > /dev/null 2>&1; then
         exit 0
       fi

@@ -1,6 +1,5 @@
 {variables, ...}: let
   c = (import ../../../../lib/gruvbox.nix).raw;
-  animations = (import ./animations.nix).get (variables.hyprlandAnimation or "off");
 in ''
   ------------------
   ---- MONITORS ----
@@ -21,9 +20,9 @@ in ''
   ---- LOOK AND FEEL ----
   -----------------------
 
-  -- Flat by default: same gaps/borders/rounding and the same gruvbox borders
-  -- as the sway config (modules/home/desktop/sway/sway.nix). No blur or
-  -- shadows. Animations are opt-in per host via variables.hyprlandAnimation.
+  -- Deliberately flat: same gaps/borders/rounding and the same gruvbox
+  -- borders as the sway config (modules/home/desktop/sway/sway.nix).
+  -- No blur, no shadows, no animations.
   hl.config({
       general = {
           gaps_in      = 6,
@@ -42,6 +41,10 @@ in ''
           rounding = 0,
           blur = { enabled = false },
           shadow = { enabled = false },
+      },
+
+      animations = {
+          enabled = false,
       },
 
       misc = {
@@ -90,6 +93,4 @@ in ''
 
   -- Three-finger swipe switches workspaces, like the old Hyprland setup.
   hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
-
-  ${animations}
 ''

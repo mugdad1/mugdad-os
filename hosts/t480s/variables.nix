@@ -16,8 +16,4 @@
 
   keyboardLayout = "us,ara";
   keyboardOptions = "grp:alt_shift_toggle";
-
-  # zaneyos ports, selected for this laptop only.
-  hyprlandAnimation = "dynamic"; # off | dynamic | moving | ml4w-fast | def
-  waybarTheme = "ddubs"; # gruvbox | ddubs | simple
 }
